@@ -24,11 +24,14 @@ main.three h3{gap:5px;flex-wrap:wrap;letter-spacing:1px}
 main.three h3 button{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:850px){nav>select{max-width:148px}nav>button{padding-inline:7px}}
 @media(max-width:680px){.group button{width:34px}.group{gap:1px}.stage footer{gap:4px;padding:0 5px}}
+#updateApp{background:#6948c9;color:white;border:0}
+#updateApp:not([hidden])~span,.stage #updateApp{display:none}
+#updateStatus{font-size:13px;color:#625b73}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="library()">☰　Songs</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
 <button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><button id=fit onclick="sizeMenu()">Aa　Fit</button><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><b hidden id=stageCapo></b><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=resetSplit onclick="resetWidths()" aria-label="Reset columns to equal widths">50 / 50</button><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
+<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b hidden id=stageCapo></b><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=resetSplit onclick="resetWidths()" aria-label="Reset columns to equal widths">50 / 50</button><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let db=JSON.parse(localStorage.getItem('chordfolio.library.v1')||'null')||{index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -60,7 +63,7 @@ I’ll [Em]sing of that [D]grace a[G]gain
 [G]Till the last [D]word is [G]said`}]},song=db.songs[db.index], lines,stageOn=false
 const notes='C C# D Eb E F F# G Ab A Bb B'.split(' '),pitch=n=>('C D EF G A B'.indexOf(n[0])+(n[1]=='#'?1:n[1]=='b'?-1:0)+12)%12
 function trans(c,k=song.shift||0){return k?c.replace(/(^|\/)([A-G][#b]?)/g,(_,a,n)=>a+notes[(pitch(n)+k+120)%12]):c}
-function save(){try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup'}}
+function save(){try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup';return false}return true}
 function shiftKey(d){song.shift=((song.shift||0)+d+12)%12;render()}
 function stage(){stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render()}
 function soundingKey(fret){
@@ -224,9 +227,59 @@ function edit(fresh=false){let s=fresh?{title:'',artist:'',key:'G',raw:'',layout
 modal(fresh?'New song':'Edit chart','<input id=nm placeholder="Song title" value="'+esc(s.title)+'"><input id=by placeholder="Artist or playing notes" value="'+esc(s.artist)+'"><div class=row>Original key <select id=ky>'+notes.concat(['Db','D#','Gb','G#','A#']).flatMap(x=>[x,x+'m']).map(x=>'<option '+(x===s.key?'selected':'')+'>'+x+'</option>').join('')+'</select><button class=push onclick="file.click()">Import text</button><input type=file hidden style="display:none" id=file accept=".txt,.cho,.chordpro,.crd,.pro"></div><small>Paste chords above lyrics or use [G] inline. Add [Verse 1], [Chorus] or [Bridge] on separate lines. Use ! for cues.</small><textarea id=raw placeholder="[Verse 1]&#10;! Build&#10;[G]Sing with [C]me">'+esc(s.raw)+'</textarea><div class=row><button onclick="raw.value=convert(raw.value)">Convert pasted chords</button><button class="primary push" id=commit>Save song</button></div>')
 $('file').onchange=async e=>{let f=e.target.files[0];if(f){$('raw').value=convert(await f.text()).replace(/^\{(title|t|artist|key):\s*([^}]+)\}$/gmi,(_,k,v)=>{$({artist:'by',key:'ky'}[k.toLowerCase()]||'nm').value=v;return ''});if(!$('nm').value)$('nm').value=f.name}}
 $('commit').onclick=()=>{if(!$('raw').value.trim())return $('raw').focus();if(fresh)db.index=db.songs.push(s)-1;song=s;s.title=$('nm').value.trim()||'Untitled';s.artist=$('by').value;s.key=$('ky').value||'G';remap(convert($('raw').value));done()}}
-function library(){modal('Songs',db.songs.map((s,i)=>'<div class=row><button class="'+(db.index===i?'primary':'')+'" onclick="song=db.songs[db.index='+i+'];done()">'+esc(s.title)+'</button><button class=push onclick="removeSong('+i+')">Delete</button></div>').join('')+'<p>Saved in this browser. Export a backup to transfer your songs and voicings.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div>')
+function library(){modal('Songs',db.songs.map((s,i)=>'<div class=row><button class="'+(db.index===i?'primary':'')+'" onclick="song=db.songs[db.index='+i+'];done()">'+esc(s.title)+'</button><button class=push onclick="removeSong('+i+')">Delete</button></div>').join('')+'<p>Saved in this browser. Export a backup to transfer your songs and voicings.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
+showUpdateStatus()
 $('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.songs?.length||!d.songs.every(s=>typeof s.raw==='string'&&typeof s.key==='string'))throw Error();db.songs.push(...d.songs);Object.assign(db.prefs,d.prefs);save();library()}catch{alert('Choose a Chordfolio backup')}}}
 function removeSong(i){if(confirm('Delete this chart?')){db.songs.splice(i,1);if(!db.songs.length)db.songs.push({title:'Untitled',artist:'',key:'G',layout:0,raw:'[Verse 1]'});song=db.songs[db.index=0];done()}}
 function backup(){let a=document.createElement('a');a.download='Chordfolio.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.click()}
+function appSignature(doc){
+ return ['style','header','nav','footer','script'].map(tag=>doc.querySelector(tag)?.innerHTML.trim()).join('\n')
+}
+const runningApp=appSignature(document)
+let checking=false,lastCheck=0,pendingUpdate=false
+function freshURL(){
+ const url=new URL(location.href)
+ url.searchParams.set('cf_refresh',Date.now())
+ return url.href
+}
+function showUpdateStatus(message){
+ $('updateApp').hidden=!pendingUpdate
+ const label=$('updateStatus')
+ if(label)label.textContent=message||(pendingUpdate?'Update available. Tap Reload app.':checking?'Checking…':'')
+}
+async function checkApp(manual=false){
+ if(checking||document.hidden||!/^https?:$/.test(location.protocol))return
+ if(!manual&&Date.now()-lastCheck<15000)return
+ checking=true
+ lastCheck=Date.now()
+ showUpdateStatus('Checking…')
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),10000)
+ try{
+  const response=await fetch(freshURL(),{cache:'no-store',signal:controller.signal})
+  if(!response.ok)throw Error()
+  const doc=new DOMParser().parseFromString(await response.text(),'text/html')
+  if(doc.title!=='Chordfolio'||!doc.querySelector('script')?.textContent.includes('chordfolio.library.v1'))throw Error()
+  pendingUpdate=appSignature(doc)!==runningApp
+  showUpdateStatus(pendingUpdate?'Update available. Tap Reload app.':'Up to date')
+ }catch{
+  lastCheck=0
+  showUpdateStatus('Could not check. Try again when online.')
+ }finally{clearTimeout(timer);checking=false}
+}
+function refreshApp(){
+ if(stageOn||($('popup').open&&!$('updateStatus')))return
+ if(!navigator.onLine){showUpdateStatus('Connect to the internet before reloading.');return}
+ if(!save()){alert('Export a backup before reloading. Storage is full.');return}
+ location.replace(freshURL())
+}
+if(location.search.includes('cf_refresh=')){
+ const clean=new URL(location.href)
+ clean.searchParams.delete('cf_refresh')
+ try{history.replaceState(history.state,'',clean.href)}catch{}
+}
+window.addEventListener('pageshow',()=>checkApp())
+window.addEventListener('online',()=>checkApp(true))
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkApp()})
 render()
 </script>
