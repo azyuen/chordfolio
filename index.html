@@ -67,7 +67,7 @@ const notes='C C# D Eb E F F# G Ab A Bb B'.split(' '),pitch=n=>('C D EF G A B'.i
 function trans(c,k=song.shift||0){return k?c.replace(/(^|\/)([A-G][#b]?)/g,(_,a,n)=>a+notes[(pitch(n)+k+120)%12]):c}
 function save(){if(cloud){const next=JSON.stringify(libraryData());if(previous!==next){previous=next;db.sync ||= {enabled:false,version:""};db.sync.dirty=true;if(db.sync.enabled){message="Changes pending";stateLine();scheduleSync()}}}try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup';return false}return true}
 function shiftKey(d){song.shift=((song.shift||0)+d+12)%12;render()}
-function stage(){stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render()}
+function stage(){stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render();if(!stageOn)incoming()}
 function soundingKey(fret){
  const shape=trans(song.key)
  return trans(shape,fret%12)
@@ -229,7 +229,7 @@ function edit(fresh=false){let s=fresh?{title:'',artist:'',key:'G',raw:'',layout
 modal(fresh?'New song':'Edit chart','<input id=nm placeholder="Song title" value="'+esc(s.title)+'"><input id=by placeholder="Artist or playing notes" value="'+esc(s.artist)+'"><div class=row>Original key <select id=ky>'+notes.concat(['Db','D#','Gb','G#','A#']).flatMap(x=>[x,x+'m']).map(x=>'<option '+(x===s.key?'selected':'')+'>'+x+'</option>').join('')+'</select><button class=push onclick="file.click()">Import text</button><input type=file hidden style="display:none" id=file accept=".txt,.cho,.chordpro,.crd,.pro"></div><small>Paste chords above lyrics or use [G] inline. Add [Verse 1], [Chorus] or [Bridge] on separate lines. Use ! for cues.</small><textarea id=raw placeholder="[Verse 1]&#10;! Build&#10;[G]Sing with [C]me">'+esc(s.raw)+'</textarea><div class=row><button onclick="raw.value=convert(raw.value)">Convert pasted chords</button><button class="primary push" id=commit>Save song</button></div>')
 $('file').onchange=async e=>{let f=e.target.files[0];if(f){$('raw').value=convert(await f.text()).replace(/^\{(title|t|artist|key):\s*([^}]+)\}$/gmi,(_,k,v)=>{$({artist:'by',key:'ky'}[k.toLowerCase()]||'nm').value=v;return ''});if(!$('nm').value)$('nm').value=f.name}}
 $('commit').onclick=()=>{if(!$('raw').value.trim())return $('raw').focus();if(fresh)db.index=db.songs.push(s)-1;song=s;s.title=$('nm').value.trim()||'Untitled';s.artist=$('by').value;s.key=$('ky').value||'G';remap(convert($('raw').value));done()}}
-function library(){modal('Songs',syncPanel()+db.songs.map((s,i)=>'<div class=row><button class="'+(db.index===i?'primary':'')+'" onclick="song=db.songs[db.index='+i+'];done()">'+esc(s.title)+'</button><button class=push onclick="removeSong('+i+')">Delete</button></div>').join('')+'<p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
+function library(){modal('Songs','<div class=row><button class=primary onclick="pasteChart()">Import chart link</button><button onclick="shareChart()">Copy current chart link</button></div>'+syncPanel()+db.songs.map((s,i)=>'<div class=row><button class="'+(db.index===i?'primary':'')+'" onclick="song=db.songs[db.index='+i+'];done()">'+esc(s.title)+'</button><button class=push onclick="removeSong('+i+')">Delete</button></div>').join('')+'<p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
 showUpdateStatus();stateLine()
 $('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.songs?.length||!d.songs.every(s=>typeof s.raw==='string'&&typeof s.key==='string'))throw Error();db.songs.push(...d.songs);Object.assign(db.prefs,d.prefs);save();library()}catch{alert('Choose a Chordfolio backup')}}}
 function removeSong(i){if(confirm('Delete this chart?')){db.songs.splice(i,1);if(!db.songs.length)db.songs.push({title:'Untitled',artist:'',key:'G',layout:0,raw:'[Verse 1]'});song=db.songs[db.index=0];done()}}
@@ -375,5 +375,88 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleSy
 $('popup').addEventListener('close',scheduleSync)
 setInterval(()=>{if(!document.hidden&&!conflict&&!stageOn&&!$('popup').open)syncNow()},60000)
 
+const chartHome='https://chordfolio-stage-97.maifun.chatgpt.site/'
+const layoutNames=['Verse split','Two columns','Single column','Three columns']
+function readChart(input){
+ const source=input.trim()
+ if(source.length>160000)throw Error('Chart link too long. Use Import text instead.')
+ const match=source.match(/^(?:(?:https:\/\/chordfolio-stage-97\.maifun\.chatgpt\.site\/|https:\/\/azyuen\.github\.io\/chordfolio\/)(?:\?[^#]*)?)?#chart=(.+)$/)
+ if(!match)throw Error('Paste a complete Chordfolio chart link.')
+ let data
+ try{data=JSON.parse(decodeURIComponent(match[1]))}catch{throw Error('Incomplete chart. Copy the entire link and try again.')}
+ if(!data||typeof data.title!=='string'||!data.title.trim()||data.title.length>240||typeof data.raw!=='string'||!data.raw.trim()||data.raw.length>45000||data.raw.split('\n').length>700||typeof data.key!=='string'||!/^[A-G][#b]?m?$/.test(data.key))throw Error('Invalid chart title, lyrics or key.')
+ const out={title:data.title.trim(),artist:typeof data.artist==='string'?data.artist.slice(0,240):'',key:data.key,raw:data.raw.replace(/\r\n?/g,'\n')}
+ for(const [field,max] of Object.entries({layout:3,capo:12,shift:11})){
+  let n=data[field]??0
+  if(!Number.isInteger(n)||n<0||n>max)throw Error('Invalid '+field)
+  out[field]=n
+ }
+ if(Array.isArray(data.hiddenSections))out.hiddenSections=data.hiddenSections.filter(n=>Number.isInteger(n)&&n>=-1&&n<700)
+ if(data.voices&&typeof data.voices==='object'){
+  out.voices={}
+  for(const [id,values] of Object.entries(data.voices)){
+   if(!/^\d+-\d+$/.test(id)||!values||typeof values!=='object')continue
+   out.voices[id]={}
+   for(const [chord,label] of Object.entries(values)){
+    if(/^[A-G][A-Za-z0-9#b()+°/♯♭-]{0,32}$/.test(chord)&&typeof label==='string'&&label.length<100)out.voices[id][chord]=label
+   }
+  }
+ }
+ return out
+}
+function makeChartLink(item){
+ const clean=readChart('#chart='+encodeURIComponent(JSON.stringify(item)))
+ return chartHome+'#chart='+encodeURIComponent(JSON.stringify(clean)).replaceAll('(','%28').replaceAll(')','%29')
+}
+function shareChart(){
+ let link
+ try{link=makeChartLink(song)}catch(e){alert(e.message);return}
+ modal('Copy chart link','<p>Anyone with this link can read this chart, including hidden sections and cues. Your other songs stay private.</p><textarea readonly id=shared style="height:84px"></textarea><button class=primary id=copyChart>Copy link</button>')
+ $('shared').value=link
+ $('copyChart').onclick=async()=>{
+  try{await navigator.clipboard.writeText(link);$('copyChart').textContent='Copied'}
+  catch{$('shared').select();$('copyChart').textContent='Select and copy the link above'}
+ }
+}
+function pasteChart(){
+ modal('Import chart link','<textarea id=pasted style="height:100px" placeholder="Paste the link from ChatGPT"></textarea><button class=primary id=review>Preview chart</button>')
+ $('review').onclick=()=>previewChart($('pasted').value)
+}
+function previewChart(input){
+ let item
+ try{item=readChart(input)}catch(e){alert(e.message);return}
+ const sameTitle=s=>s.title.trim().toLowerCase()===item.title.toLowerCase()
+ const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
+ const exists=db.songs.some(sameTitle)
+ const key=trans(item.key,item.shift)
+ modal('Chart preview','<h2>'+esc(item.title)+'</h2><p>'+esc(item.artist)+'</p><b>Key '+esc(key)+' · '+(item.capo?'Capo '+item.capo+' ('+esc(trans(key,item.capo%12))+')':'Capo off')+' · '+layoutNames[item.layout]+'</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:36vh;overflow:auto;background:#f5f2fc;padding:14px;border-radius:10px;font:16px/1.6 Arial">'+esc(item.raw).replace(/\[([^\]\n]+)\]/g,'<b style="color:#6948c9">[$1]</b>')+'</pre><p>'+(exact>=0?'This chart is already in Songs.':exists?'A song with this title exists. This will add a separate arrangement.':cloud&&db.sync?.enabled?'Saves here and syncs when online.':'Saves to this device. '+(cloud?'Enable sync under Songs to use it elsewhere.':''))+'</p><div class=row><button onclick="popup.close()">Cancel</button><button class="primary push" id=addChart>'+(exact>=0?'Open existing':exists?'Add as copy':'Add to Songs')+'</button></div>')
+ $('addChart').onclick=()=>{
+  const before=db.index
+  if(exact<0){
+   if(exists){
+    const base=item.title.slice(0,220)
+    let i=2
+    while(db.songs.some(sameTitle))item.title=base+' ('+(i++)+')'
+   }
+   db.songs.push(item)
+  }
+  db.index=exact>=0?exact:db.songs.length-1
+  if(!save()){
+   if(exact<0)db.songs.pop()
+   db.index=before;alert('Storage full. Export a backup and free space before importing.');return
+  }
+  song=db.songs[db.index];done();$('sheet').scrollTop=0
+ }
+}
+function incoming(){
+ if(!location.hash.startsWith('#chart=')||stageOn||$('popup').open)return
+ const value=location.hash
+ history.replaceState(history.state,'',location.pathname+location.search)
+ previewChart(value)
+}
+window.addEventListener('hashchange',incoming)
+$('popup').addEventListener('close',incoming)
+
 render()
+incoming()
 </script>
