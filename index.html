@@ -12,18 +12,23 @@ h3 .fold{order:0;background:transparent;color:inherit;font:inherit;text-transfor
 .fold[aria-expanded=false]{color:#7154b4;background:#f2eeff}
 #capo.active,#stageCapo{color:#6033bc;background:#eee8ff;border-color:#cbbbef}
 #stageCapo{padding:6px 10px;border-radius:6px}.stage footer span{display:none}
-#divider{position:relative;flex:0 0 0;z-index:1}
-#grip{position:absolute;top:0;bottom:0;left:-22px;width:44px;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;background:linear-gradient(#d5cee7,#d5cee7) center/2px 100% no-repeat}
-#grip:after{content:"";width:16px;height:52px;border-radius:12px;border:1px solid #cfc3f3;background:radial-gradient(circle,#7658bd 1.6px,transparent 2px) center/6px 7px repeat-y,#f1ecff}
-#grip:focus-visible:after,#grip.dragging:after{box-shadow:0 0 0 3px #bda9ff}
+.divider{position:relative;flex:0 0 0;z-index:1}
+.grip{position:absolute;top:0;bottom:0;left:-22px;width:44px;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;background:linear-gradient(#d5cee7,#d5cee7) center/2px 100% no-repeat}
+.grip:after{content:"";width:16px;height:52px;border-radius:12px;border:1px solid #cfc3f3;background:radial-gradient(circle,#7658bd 1.6px,transparent 2px) center/6px 7px repeat-y,#f1ecff}
+.grip:focus-visible:after,.grip.dragging:after{box-shadow:0 0 0 3px #bda9ff}
 .stage main.split article{padding-inline:max(23px,3vw)}
-.stage main.split article:first-child{flex:0 0 var(--left,50%)}
+.stage main.split article{flex:0 0 var(--width)}
+main.three article{padding-inline:1.6vw}
+.stage main.three article{padding-inline:23px}
+main.three h3{gap:5px;flex-wrap:wrap;letter-spacing:1px}
+main.three h3 button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:850px){nav>select{max-width:148px}nav>button{padding-inline:7px}}
 @media(max-width:680px){.group button{width:34px}.group{gap:1px}.stage footer{gap:4px;padding:0 5px}}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="library()">☰　Songs</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
-<button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option></select><button id=fit onclick="sizeMenu()">Aa　Fit</button><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><b hidden id=stageCapo></b><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=resetSplit onclick="setSplit(50);save()" aria-label="Reset columns to equal widths">50 / 50</button><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
+<button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><button id=fit onclick="sizeMenu()">Aa　Fit</button><button class=primary onclick="stage()">⛶　Stage</button></nav>
+<main id=sheet></main><footer><b hidden id=stageCapo></b><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=resetSplit onclick="resetWidths()" aria-label="Reset columns to equal widths">50 / 50</button><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let db=JSON.parse(localStorage.getItem('chordfolio.library.v1')||'null')||{index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -58,8 +63,12 @@ function trans(c,k=song.shift||0){return k?c.replace(/(^|\/)([A-G][#b]?)/g,(_,a,
 function save(){try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup'}}
 function shiftKey(d){song.shift=((song.shift||0)+d+12)%12;render()}
 function stage(){stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render()}
+function soundingKey(fret){
+ const shape=trans(song.key)
+ return trans(shape,fret%12)
+}
 function capoMenu(){
- modal('Capo fret','<p>Reminder only. Your chords stay the same.</p><div class=row>'+Array.from({length:13},(_,n)=>'<button class="'+(n===(song.capo||0)?'primary':'')+'" style="min-width:46px;height:44px" onclick="song.capo='+n+';done()">'+(n||'Off')+'</button>').join('')+'</div>')
+ modal('Capo fret','<p>Brackets show the sounding key. The written chords stay the same.</p><div class=row>'+Array.from({length:13},(_,n)=>'<button class="'+(n===(song.capo||0)?'primary':'')+'" style="min-width:46px;height:44px" onclick="song.capo='+n+';done()">'+(n?n+' ('+esc(soundingKey(n))+')':'Off')+'</button>').join('')+'</div>')
 }
 function fold(id){
  let hidden=new Set(song.hiddenSections||[])
@@ -67,7 +76,7 @@ function fold(id){
  song.hiddenSections=[...hidden];render()
 }
 function render(){
-$('capo').textContent='Capo '+(song.capo||'off')
+$('capo').textContent=song.capo?'Capo '+song.capo+' ('+soundingKey(song.capo)+')':'Capo off'
 $('capo').className=song.capo?'active':''
 $('stageCapo').hidden=!stageOn||!song.capo
 $('stageCapo').textContent=$('capo').textContent
@@ -85,28 +94,61 @@ b.body+='<div class=line>'+html+'</div>'
 })
 let hidden=new Set(song.hiddenSections||[])
 let visible=blocks.filter(b=>!hidden.has(b.i))
-let cols=['',''];(stageOn?visible:blocks).forEach((b,i)=>{let right=song.layout===2?false:song.layout===1?i>=Math.ceil((stageOn?visible:blocks).length/2):!/^verse/i.test(b.name.trim())
+let items=stageOn?visible:blocks
+let cuts=song.layout===3?thirds(items,hidden):[]
+let cols=song.layout===3?['','','']:['','']
+items.forEach((b,i)=>{
+let column=song.layout===3?cuts.filter(x=>i>=x).length:
+ song.layout===2?0:song.layout===1?Number(i>=Math.ceil(items.length/2)):Number(!/^verse/i.test(b.name.trim()))
 let closed=hidden.has(b.i)
 let heading=stageOn?esc(b.name):'<button class=fold aria-expanded="'+!closed+'" onclick="fold('+b.i+')">'+(closed?'▸ ':'▾ ')+esc(b.name)+'</button>'
 let cueButton=closed||stageOn&&!b.note?'':'<button class="'+(b.note?'':'empty')+'" onclick="cue('+(b.i+1)+')">'+esc(b.note||'+ Cue')+'</button>'
-cols[+right]+='<section><h3>'+heading+cueButton+'</h3>'+(closed?'':b.body)+'</section>'})
+cols[column]+='<section><h3>'+heading+cueButton+'</h3>'+(closed?'':b.body)+'</section>'})
 if(stageOn&&!visible.length)cols[0]='<p>All sections are hidden. Exit stage and tap a heading to show it.</p>'
-let split=stageOn&&cols.every(Boolean)
-let separator=split?'<div id=divider><div id=grip role=separator tabindex=0 aria-label="Resize columns" aria-orientation=vertical aria-valuemin=25 aria-valuemax=75></div></div>':''
+cols=cols.filter(Boolean)
+let split=stageOn&&cols.length>1
 $('sheet').classList.toggle('split',split)
+$('sheet').classList.toggle('three',cols.length===3)
 $('resetSplit').hidden=!split
-$('sheet').innerHTML=cols.filter(Boolean).map(c=>'<article>'+c+'</article>').join(separator)
-if(split)bindDivider()
+$('resetSplit').textContent=cols.length===3?'Equal thirds':'50 / 50'
+$('sheet').innerHTML=cols.map((c,i)=>(split&&i?'<div class=divider><div class=grip role=separator tabindex=0 aria-label="Resize columns '+i+' and '+(i+1)+'" aria-orientation=vertical></div></div>':'')+'<article>'+c+'</article>').join('')
+$('sheet').querySelectorAll('.grip').forEach(bindDivider)
 resize();save()}
+// Keep sections intact and in order. Choose breaks that minimise the tallest column.
+function thirds(items,hidden){
+ if(items.length<=3)return [1,2]
+ let sums=[0],best=Infinity,cuts
+ for(let b of items)sums.push(sums[sums.length-1]+1+(hidden.has(b.i)?0:(b.body.match(/class=line/g)||[]).length))
+ for(let i=1;i<items.length-1;i++)for(let j=i+1;j<items.length;j++){
+  let a=sums[i],b=sums[j]-a,c=sums[items.length]-sums[j]
+  let score=Math.max(a,b,c)-Math.min(a,b,c)*0.01
+  if(score<best){best=score;cuts=[i,j]}
+ }
+ return cuts
+}
 function orientationKey(){return innerWidth>=innerHeight?'landscape':'portrait'}
-function splitValue(){return song.stageWidths?.[orientationKey()]||50}
-function setSplit(value){
- song.stageWidths ||= {}
- song.stageWidths[orientationKey()]=Math.max(25,Math.min(75,Math.round(value)))
+function positions(){
+ let key=orientationKey()
+ return $('sheet').classList.contains('three')?(song.thirdWidths?.[key]||[100/3,200/3]):[song.stageWidths?.[key]||50]
+}
+function limits(i,p){
+ const min=p.length===2?20:25
+ return [Math.ceil((p[i-1]||0)+min),Math.floor((p[i+1]||100)-min)]
+}
+function resetWidths(){
+ let widths=$('sheet').classList.contains('three')?song.thirdWidths:song.stageWidths
+ if(widths)delete widths[orientationKey()]
+ resize();save()
+}
+function setSplit(i,value){
+ let p=positions(),[lo,hi]=limits(i,p)
+ p[i]=Math.max(lo,Math.min(hi,Math.round(value)))
+ if(p.length===2){song.thirdWidths ||= {};song.thirdWidths[orientationKey()]=p}
+ else{song.stageWidths ||= {};song.stageWidths[orientationKey()]=p[0]}
  resize()
 }
-function bindDivider(){
- const grip=$('grip'), sheet=$('sheet')
+function bindDivider(grip,i){
+ const sheet=$('sheet')
  let pointer=null,offset=0,frame=0
  grip.onpointerdown=e=>{
   if(pointer!==null||e.button!==0)return
@@ -120,7 +162,8 @@ function bindDivider(){
   cancelAnimationFrame(frame)
   frame=requestAnimationFrame(()=>{
    let x=e.clientX-offset-sheet.getBoundingClientRect().left-sheet.clientLeft
-   setSplit(100*x/sheet.clientWidth)
+   if(!grip.isConnected)return
+   setSplit(i,100*x/sheet.clientWidth)
    if(pointer===null)save()
   })
  }
@@ -130,16 +173,21 @@ function bindDivider(){
   grip.classList.remove('dragging');save()
  }
  grip.onkeydown=e=>{
-  let value={ArrowLeft:splitValue()-1,ArrowRight:splitValue()+1,Home:25,End:75,Enter:50}[e.key]
+  if(e.key==='Enter'){resetWidths();return}
+  let p=positions(),[lo,hi]=limits(i,p)
+  let value={ArrowLeft:p[i]-1,ArrowRight:p[i]+1,Home:lo,End:hi}[e.key]
   if(value===undefined)return
-  e.preventDefault();setSplit(value);save()
+  e.preventDefault();setSplit(i,value);save()
  }
 }
 function resize(){let s=$('sheet');s.style.height=Math.max(150,innerHeight-s.getBoundingClientRect().top-42)+'px'
-if($('grip')){
- let value=splitValue()
- s.style.setProperty('--left',value+'%')
- $('grip').setAttribute('aria-valuenow',value)
+if(stageOn&&s.classList.contains('split')){
+ let p=positions()
+ s.querySelectorAll('article').forEach((el,i)=>el.style.setProperty('--width',((p[i]||100)-(p[i-1]||0))+'%'))
+ s.querySelectorAll('.grip').forEach((g,i)=>{
+  let [lo,hi]=limits(i,p)
+  g.setAttribute('aria-valuemin',lo);g.setAttribute('aria-valuemax',hi);g.setAttribute('aria-valuenow',Math.round(p[i]))
+ })
 }
 if(song.size)s.style.fontSize=song.size+'px'
 else{
