@@ -1,0 +1,89 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#28233f"><title>Chordfolio</title>
+<style>html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}body{margin:0;background:#f2f1f7;color:#262335;font:15px Arial,sans-serif}header,nav,footer,.row,h3{display:flex;align-items:center;gap:10px}header{background:#28233f;color:white;height:60px;padding:0 3vw}strong{font-size:21px;letter-spacing:-.7px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #dcd9e7;border-radius:9px;background:white;padding:10px;cursor:pointer}button,select{font:bold 14px Arial;min-height:38px}button:hover,select:hover{filter:brightness(.94)}header button{background:#403a57;border-color:#544e69}.push{margin-left:auto}.primary{background:#6948c9;color:white;border:none}header .primary{background:#d5c6ff;color:#30234f}nav,main,footer{max-width:1320px;margin:auto}nav{height:88px;padding:0 3vw}h1{font-size:clamp(21px,2.6vw,34px);letter-spacing:-1px;margin:0 0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small,footer{color:#726f80}nav>div:first-child{min-width:0}.group{display:flex;align-items:center;background:white;border:1px solid #dad7e5;border-radius:10px;white-space:nowrap}.group button{border:none;font-size:19px}.group b{min-width:45px;text-align:center;font-size:14px}main{width:94%;background:white;border:1px solid #dedbe8;border-radius:16px;box-shadow:0 4px 16px #30205207;display:flex;overflow:auto;padding:20px 0}article{flex:1;min-width:0;padding:0 3vw}article+article{border-left:1px solid #dfdce9}section+section{margin-top:1em}h3{margin:0 0 .35em;font:bold 12px Arial;text-transform:uppercase;letter-spacing:1.5px;color:#605972}h3:before{content:'';height:15px;width:4px;background:#9877ec;border-radius:5px}h3:after{content:'';height:1px;flex:1;background:#e6e4ed}h3 button,.cue{order:2;min-height:26px;font-size:12px;background:#fff0db;color:#955416;border:0;padding:5px 10px;border-radius:6px}h3 button.empty{background:#f4f2f9;color:#74678c}section:nth-child(even) h3 button:not(.empty){background:#dff4ee;color:#226e60}.line{line-height:1.24;margin-bottom:.35em;white-space:pre-wrap;overflow-wrap:anywhere}.part{display:inline-block;vertical-align:bottom;max-width:100%}.ch{display:block;position:relative;min-height:0;color:#7045ce;background:none;border:none;padding:0 .45em 0 0;font:bold .94em/1.2 Arial}.ch:after{content:'';position:absolute;inset:-4px}.ch:hover,.chosen{background:#efeaff}footer{height:42px;padding:0 3vw;font-size:13px}dialog{width:min(540px,95vw);border:none;border-radius:18px;color:inherit;padding:24px;box-shadow:0 12px 70px #21183933}dialog::backdrop{background:#19142b77}h2{margin:0;font-size:21px}.row{margin-bottom:14px;flex-wrap:wrap}textarea,input{width:100%;margin:5px 0 12px;cursor:text}textarea{height:36vh;font:15px/1.5 monospace}p{line-height:1.5;color:#625b73}.stage header,.stage nav{display:none}.stage main{width:100%;border-radius:0;max-width:none}footer button{min-height:30px;padding:5px 10px}svg{vertical-align:middle} @media(max-width:850px){nav,header{gap:5px}button,select{padding:8px}article{padding:0 2vw}}@media(max-width:680px){nav{flex-wrap:wrap;height:auto;padding:10px}nav>div:first-child{width:100%}strong{font-size:17px}header svg,footer span{display:none}header button,nav button,select{font-size:12px;padding:6px}main{padding:10px 0}}
+</style>
+<header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="library()">☰　Songs</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
+<nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
+<select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option></select><button id=fit onclick="sizeMenu()">Aa　Fit</button><button class=primary onclick="stage()">⛶　Stage</button></nav>
+<main id=sheet></main><footer><span>Tap a chord for voicings　·　Tap a cue to edit</span><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
+<script>
+const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let db=JSON.parse(localStorage.getItem('chordfolio.library.v1')||'null')||{index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
+! Fingerpick
+A[G]mazing grace, how [C]sweet the [G]sound
+That [G]saved a wretch like [D]me
+I [G]once was lost, but [C]now am [G]found
+Was [Em]blind, but [D]now I [G]see
+
+[Verse 2]
+! Flat pick
+’Twas [G]grace that taught my [C]heart to [G]fear
+And [G]grace my fears re[D]lieved
+How [G]precious did that [C]grace ap[G]pear
+The [Em]hour I [D]first be[G]lieved
+
+[Chorus]
+! Build
+[G]Amazing grace, a [C]sound so [G]sweet
+[Em]Carry me [C]home on the [D]wind
+[G]Over the hills where the [C]rivers [G]meet
+I’ll [Em]sing of that [D]grace a[G]gain
+
+[Bridge]
+! Palm mute
+[Em]Step by step, [C]mile by mile
+[G]Light on the road a[D]head
+[Em]Stay with me a [C]little while
+[G]Till the last [D]word is [G]said`}]},song=db.songs[db.index], lines,stageOn=false
+const notes='C C# D Eb E F F# G Ab A Bb B'.split(' '),pitch=n=>('C D EF G A B'.indexOf(n[0])+(n[1]=='#'?1:n[1]=='b'?-1:0)+12)%12
+function trans(c,k=song.shift||0){return k?c.replace(/(^|\/)([A-G][#b]?)/g,(_,a,n)=>a+notes[(pitch(n)+k+120)%12]):c}
+function save(){try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup'}}
+function shiftKey(d){song.shift=((song.shift||0)+d+12)%12;render()}
+function stage(){stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;resize()}
+function render(){
+$('titleText').textContent=song.title;$('artist').textContent=song.artist;$('keyText').textContent='Key '+trans(song.key);$('layout').selectedIndex=song.layout
+lines=song.raw.split('\n');let blocks=[],b
+lines.forEach((l,i)=>{
+let h=l.match(/^\[([^\]]+)\]\s*$/)
+if(h&&!/^[A-G][#b]?(m|maj|sus|add|dim|aug)?\d*$/.test(h[1])){blocks.push(b={name:h[1],i,body:''});return}
+if(!l.trim())return
+if(!b)blocks.push(b={name:'Song',i:-1,body:''})
+if(l.startsWith('!')){if(i===b.i+1)b.note=l.slice(1).trim();else b.body+='<button class=cue onclick="cue('+i+')">'+esc(l.slice(1))+'</button>';return}
+let parts=l.split(/\[([^\]]+)\]/),html=esc(parts[0])
+for(let j=1;j<parts.length;j+=2){let c=trans(parts[j]),id=i+'-'+j, v=song.voices?.[id]?.[c];html+='<span class=part><button class="ch '+(v?'chosen':'')+'" data-id="'+id+'" data-c="'+esc(c)+'" onclick="voice(this)">'+esc(v||c)+'</button>'+esc(parts[j+1])+'</span>'}
+b.body+='<div class=line>'+html+'</div>'
+})
+let cols=['',''];blocks.forEach((b,i)=>{let right=song.layout===2?false:song.layout===1?i>=Math.ceil(blocks.length/2):!/^verse/i.test(b.name.trim())
+cols[+right]+='<section><h3>'+esc(b.name)+'<button class="'+(b.note?'':'empty')+'" onclick="cue('+(b.i+1)+')">'+esc(b.note||'+ Cue')+'</button></h3>'+b.body+'</section>'})
+$('sheet').innerHTML=cols.filter(Boolean).map(c=>'<article>'+c+'</article>').join('');resize();save()}
+function resize(){let s=$('sheet');s.style.height=Math.max(150,innerHeight-s.getBoundingClientRect().top-42)+'px'
+let n=song.size||30;do{s.style.fontSize=n+'px';if(song.size||s.scrollHeight<=s.clientHeight&&s.scrollWidth<=s.clientWidth)break;n-=.5}while(n>=9)
+$('fit').textContent='Aa　'+(song.size||'Fit');$('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
+window.onresize=resize
+function modal(title,html){popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;popup.showModal()}
+function sizeMenu(){modal('Chart size','<div class=row>'+[0,14,16,18,20,22,24,28].map(n=>'<button onclick="song.size='+n+';done()">'+(n||'Fit screen')+'</button>').join('')+'</div>')}
+function done(){popup.close();render()}
+function cue(i){let exists=lines[i]?.startsWith('!');modal('Playing cue','<input id=msg placeholder="Leave blank to remove" value="'+esc(exists?lines[i].slice(1).trim():'')+'"><div class=row>'+['Build','Palm mute','Flat pick','Let ring'].map(x=>'<button onclick="msg.value=this.textContent">'+x+'</button>').join('')+'</div><button class=primary id=apply>Save cue</button>')
+$('apply').onclick=()=>{let v=$('msg').value.trim();lines.splice(i,+exists,...(v?['! '+v]:[]));remap(lines.join('\n'));done()}}
+function remap(raw){let old=song.raw.split('\n'),used=new Set(),voices={};raw.split('\n').forEach((l,i)=>{let k=old.findIndex((a,j)=>a===l&&!used.has(j));used.add(k);for(let id in song.voices)if(id.startsWith(k+'-'))voices[i+'-'+id.split('-')[1]]=song.voices[id]});song.voices=voices;song.raw=raw}
+function voice(el){let {c,id}=el.dataset;let shapes={G:'320003 320033 355433',C:'x32010 x35553',D:'xx0232 x57775',Em:'022000 x79987',A:'x02220 577655',Am:'x02210 577555',E:'022100 x76454',F:'133211 xx3211',Bm:'x24432 799777',B:'x24442 799877',Dm:'xx0231 x57765'}
+let opts=db.prefs[c]||((shapes[c]||'').split(' ').filter(Boolean).map(x=>c+' · '+x).concat(/^[A-G][#b]?$/.test(c)?[c+'sus4',c+'add9']:[]))
+modal(c+' voicings','<p>Choose for this occurrence in the current key. Frets run low E to high E.</p><div class=row id=choices></div><label>My defaults for '+esc(c)+' · one per line</label><textarea style="height:115px" id=defaults>'+esc(opts.join('\n'))+'</textarea><button id=remember>Update defaults</button>')
+;[c,...opts].forEach((v,i)=>{let btn=document.createElement('button');btn.textContent=v;if(v===el.textContent)btn.className='primary';btn.onclick=()=>{song.voices ||= {};song.voices[id] ||= {};song.voices[id][c]=i?v:'';done()};$('choices').append(btn)})
+$('remember').onclick=()=>{db.prefs[c]=$('defaults').value.split('\n').map(x=>x.trim()).filter(Boolean);save();voice(el)}}
+function convert(raw){
+let a=raw.replace(/\r/g,'').replace(/\t/g,'    ').split('\n'),out=[]
+const chord=l=>l&&/^\s*(?:[A-G][#b]?(?:maj|min|m|sus|add|dim|aug|[0-9#b])*(?:\/[A-G][#b]?)?(?:\s+|$))+$/.test(l)
+for(let i=0;i<a.length;i++){let l=a[i].trimEnd()
+if(chord(l)){let lyr=a[i+1]&&!chord(a[i+1])&&!/^[!\[{]/.test(a[i+1])?a[++i]:'';for(let m of [...l.matchAll(/\S+/g)].reverse())lyr=lyr.padEnd(m.index).slice(0,m.index)+'['+m[0]+']'+lyr.slice(m.index);out.push(lyr)}
+else out.push(l.replace(/^((?:pre-?)?chorus|verse|bridge|intro|outro)(\s*\d*)[:]?$/i,'[$1$2]').replace(/^\{(?:soc|start_of_chorus)\}$/i,'[Chorus]').replace(/^\{(?:eoc|end_of_chorus)\}$/i,'').replace(/^\{(?:c|comment):\s*(.*?)\}$/i,'! $1'))}return out.join('\n')}
+function edit(fresh=false){let s=fresh?{title:'',artist:'',key:'G',raw:'',layout:0}:song
+modal(fresh?'New song':'Edit chart','<input id=nm placeholder="Song title" value="'+esc(s.title)+'"><input id=by placeholder="Artist or playing notes" value="'+esc(s.artist)+'"><div class=row>Original key <select id=ky>'+notes.concat(['Db','D#','Gb','G#','A#']).flatMap(x=>[x,x+'m']).map(x=>'<option '+(x===s.key?'selected':'')+'>'+x+'</option>').join('')+'</select><button class=push onclick="file.click()">Import text</button><input type=file hidden style="display:none" id=file accept=".txt,.cho,.chordpro,.crd,.pro"></div><small>Paste chords above lyrics or use [G] inline. Add [Verse 1], [Chorus] or [Bridge] on separate lines. Use ! for cues.</small><textarea id=raw placeholder="[Verse 1]&#10;! Build&#10;[G]Sing with [C]me">'+esc(s.raw)+'</textarea><div class=row><button onclick="raw.value=convert(raw.value)">Convert pasted chords</button><button class="primary push" id=commit>Save song</button></div>')
+$('file').onchange=async e=>{let f=e.target.files[0];if(f){$('raw').value=convert(await f.text()).replace(/^\{(title|t|artist|key):\s*([^}]+)\}$/gmi,(_,k,v)=>{$({artist:'by',key:'ky'}[k.toLowerCase()]||'nm').value=v;return ''});if(!$('nm').value)$('nm').value=f.name}}
+$('commit').onclick=()=>{if(!$('raw').value.trim())return $('raw').focus();if(fresh)db.index=db.songs.push(s)-1;song=s;s.title=$('nm').value.trim()||'Untitled';s.artist=$('by').value;s.key=$('ky').value||'G';remap(convert($('raw').value));done()}}
+function library(){modal('Songs',db.songs.map((s,i)=>'<div class=row><button class="'+(db.index===i?'primary':'')+'" onclick="song=db.songs[db.index='+i+'];done()">'+esc(s.title)+'</button><button class=push onclick="removeSong('+i+')">Delete</button></div>').join('')+'<p>Saved in this browser. Export a backup to transfer your songs and voicings.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div>')
+$('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.songs?.length||!d.songs.every(s=>typeof s.raw==='string'&&typeof s.key==='string'))throw Error();db.songs.push(...d.songs);Object.assign(db.prefs,d.prefs);save();library()}catch{alert('Choose a Chordfolio backup')}}}
+function removeSong(i){if(confirm('Delete this chart?')){db.songs.splice(i,1);if(!db.songs.length)db.songs.push({title:'Untitled',artist:'',key:'G',layout:0,raw:'[Verse 1]'});song=db.songs[db.index=0];done()}}
+function backup(){let a=document.createElement('a');a.download='Chordfolio.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.click()}
+render()
+</script>
