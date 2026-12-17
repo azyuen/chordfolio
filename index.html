@@ -1,6 +1,7 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#28233f"><title>Chordfolio</title>
 <style>html{-webkit-text-size-adjust:100%}
-*{box-sizing:border-box}body{margin:0;background:#f2f1f7;color:#262335;font:15px Arial,sans-serif}header,nav,footer,.row,h3{display:flex;align-items:center;gap:10px}header{background:#28233f;color:white;height:60px;padding:0 3vw}strong{font-size:21px;letter-spacing:-.7px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #dcd9e7;border-radius:9px;background:white;padding:10px;cursor:pointer}button,select{font:bold 14px Arial;min-height:38px}button:hover,select:hover{filter:brightness(.94)}header button{background:#403a57;border-color:#544e69}.push{margin-left:auto}.primary{background:#6948c9;color:white;border:none}header .primary{background:#d5c6ff;color:#30234f}nav,main,footer{max-width:1320px;margin:auto}nav{height:88px;padding:0 3vw}h1{font-size:clamp(21px,2.6vw,34px);letter-spacing:-1px;margin:0 0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small,footer{color:#726f80}nav>div:first-child{min-width:0}.group{display:flex;align-items:center;background:white;border:1px solid #dad7e5;border-radius:10px;white-space:nowrap}.group button{border:none;font-size:19px}.group b{min-width:45px;text-align:center;font-size:14px}main{width:94%;background:white;border:1px solid #dedbe8;border-radius:16px;box-shadow:0 4px 16px #30205207;display:flex;overflow:auto;padding:20px 0}article{flex:1;min-width:0;padding:0 3vw}article+article{border-left:1px solid #dfdce9}section+section{margin-top:1em}h3{margin:0 0 .35em;font:bold 12px Arial;text-transform:uppercase;letter-spacing:1.5px;color:#605972}h3:before{content:'';height:15px;width:4px;background:#9877ec;border-radius:5px}h3:after{content:'';height:1px;flex:1;background:#e6e4ed}h3 button,.cue{order:2;min-height:26px;font-size:12px;background:#fff0db;color:#955416;border:0;padding:5px 10px;border-radius:6px}h3 button.empty{background:#f4f2f9;color:#74678c}section:nth-child(even) h3 button:not(.empty):not(.fold){background:#dff4ee;color:#226e60}.line{line-height:1.24;margin-bottom:.35em;white-space:pre-wrap;overflow-wrap:anywhere}.part{display:inline-block;vertical-align:bottom;max-width:100%}.ch{display:block;position:relative;min-height:0;color:#7045ce;background:none;border:none;padding:0 .45em 0 0;font:bold .94em/1.2 Arial}.ch:after{content:'';position:absolute;inset:-4px}.ch:hover,.chosen{background:#efeaff}footer{height:42px;padding:0 3vw;font-size:13px}dialog{width:min(540px,95vw);border:none;border-radius:18px;color:inherit;padding:24px;box-shadow:0 12px 70px #21183933}dialog::backdrop{background:#19142b77}h2{margin:0;font-size:21px}.row{margin-bottom:14px;flex-wrap:wrap}textarea,input{width:100%;margin:5px 0 12px;cursor:text}textarea{height:36vh;font:15px/1.5 monospace}p{line-height:1.5;color:#625b73}.stage header,.stage nav{display:none}.stage main{width:100%;border-radius:0;max-width:none}footer button{min-height:30px;padding:5px 10px}svg{vertical-align:middle} @media(max-width:850px){nav,header{gap:5px}button,select{padding:8px}article{padding:0 2vw}}@media(max-width:680px){nav{flex-wrap:wrap;height:auto;padding:10px}nav>div:first-child{width:100%}strong{font-size:17px}header svg,footer span{display:none}header button,nav button,select{font-size:12px;padding:6px}main{padding:10px 0}}
+*{box-sizing:border-box}body{margin:0;background:#f2f1f7;color:#262335;font:15px Arial,sans-serif}header,nav,footer,.row,h3{display:flex;align-items:center;gap:10px}header{background:#28233f;color:white;height:60px;padding:0 3vw}strong{font-size:21px;letter-spacing:-.7px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #dcd9e7;border-radius:9px;background:white;padding:10px;cursor:pointer}button,select{font:bold 14px Arial;min-height:38px}button:hover,select:hover{filter:brightness(.94)}header button{background:#403a57;border-color:#544e69}.push{margin-left:auto}.primary{background:#6948c9;color:white;border:none}header .primary{background:#d5c6ff;color:#30234f}nav,main,footer{max-width:1320px;margin:auto}nav{height:88px;padding:0 3vw}h1{font-size:clamp(21px,2.6vw,34px);letter-spacing:-1px;margin:0 0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small,footer{color:#726f80}nav>div:first-child{min-width:0}.group{display:flex;align-items:center;background:white;border:1px solid #dad7e5;border-radius:10px;white-space:nowrap}.group{background:transparent;border:0;gap:4px}
+.group button{appearance:none;-webkit-appearance:none;border:1px solid #dad7e5;border-radius:9px;background:white;height:42px;width:42px;padding:0;font-size:19px;line-height:1;display:grid;place-items:center}.group b{min-width:45px;text-align:center;font-size:14px}main{width:94%;background:white;border:1px solid #dedbe8;border-radius:16px;box-shadow:0 4px 16px #30205207;display:flex;overflow:auto;padding:20px 0}article{flex:1;min-width:0;padding:0 3vw}article+article{border-left:1px solid #dfdce9}section+section{margin-top:1em}h3{margin:0 0 .35em;font:bold 12px Arial;text-transform:uppercase;letter-spacing:1.5px;color:#605972}h3:before{content:'';height:15px;width:4px;background:#9877ec;border-radius:5px}h3:after{content:'';height:1px;flex:1;background:#e6e4ed}h3 button,.cue{order:2;min-height:26px;font-size:12px;background:#fff0db;color:#955416;border:0;padding:5px 10px;border-radius:6px}h3 button.empty{background:#f4f2f9;color:#74678c}section:nth-child(even) h3 button:not(.empty):not(.fold){background:#dff4ee;color:#226e60}.line{line-height:1.24;margin-bottom:.35em;white-space:pre-wrap;overflow-wrap:anywhere}.part{display:inline-block;vertical-align:bottom;max-width:100%}.ch{display:block;position:relative;min-height:0;color:#7045ce;background:none;border:none;padding:0 .45em 0 0;font:bold .94em/1.2 Arial}.ch:after{content:'';position:absolute;inset:-4px}.ch:hover,.chosen{background:#efeaff}footer{height:42px;padding:0 3vw;font-size:13px}dialog{width:min(540px,95vw);border:none;border-radius:18px;color:inherit;padding:24px;box-shadow:0 12px 70px #21183933}dialog::backdrop{background:#19142b77}h2{margin:0;font-size:21px}.row{margin-bottom:14px;flex-wrap:wrap}textarea,input{width:100%;margin:5px 0 12px;cursor:text}textarea{height:36vh;font:15px/1.5 monospace}p{line-height:1.5;color:#625b73}.stage header,.stage nav{display:none}.stage main{width:100%;border-radius:0;max-width:none}footer button{min-height:30px;padding:5px 10px}svg{vertical-align:middle} @media(max-width:850px){nav,header{gap:5px}button,select{padding:8px}article{padding:0 2vw}}@media(max-width:680px){nav{flex-wrap:wrap;height:auto;padding:10px}nav>div:first-child{width:100%}strong{font-size:17px}header svg,footer span{display:none}header button,nav button,select{font-size:12px;padding:6px}main{padding:10px 0}}
 nav>.group,nav>button,nav>select{height:42px;min-height:42px;white-space:nowrap}
 nav>select{-webkit-appearance:none;appearance:none;padding-right:28px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23605972' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center}
 nav>div:first-child{overflow:hidden}#artist{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -8,11 +9,18 @@ h3 .fold{order:0;background:transparent;color:inherit;font:inherit;text-transfor
 .fold[aria-expanded=false]{color:#7154b4;background:#f2eeff}
 #capo.active,#stageCapo{color:#6033bc;background:#eee8ff;border-color:#cbbbef}
 #stageCapo{padding:6px 10px;border-radius:6px}.stage footer span{display:none}
+#divider{position:relative;flex:0 0 0;z-index:1}
+#grip{position:absolute;top:0;bottom:0;left:-22px;width:44px;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;background:linear-gradient(#d5cee7,#d5cee7) center/2px 100% no-repeat}
+#grip:after{content:"";width:16px;height:52px;border-radius:12px;border:1px solid #cfc3f3;background:radial-gradient(circle,#7658bd 1.6px,transparent 2px) center/6px 7px repeat-y,#f1ecff}
+#grip:focus-visible:after,#grip.dragging:after{box-shadow:0 0 0 3px #bda9ff}
+.stage main.split article{padding-inline:max(23px,3vw)}
+.stage main.split article:first-child{flex:0 0 var(--left,50%)}
+@media(max-width:680px){.group button{width:34px}.group{gap:1px}.stage footer{gap:4px;padding:0 5px}}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="library()">☰　Songs</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
 <button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option></select><button id=fit onclick="sizeMenu()">Aa　Fit</button><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><b hidden id=stageCapo></b><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
+<main id=sheet></main><footer><b hidden id=stageCapo></b><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=resetSplit onclick="setSplit(50);save()" aria-label="Reset columns to equal widths">50 / 50</button><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let db=JSON.parse(localStorage.getItem('chordfolio.library.v1')||'null')||{index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -80,9 +88,68 @@ let heading=stageOn?esc(b.name):'<button class=fold aria-expanded="'+!closed+'" 
 let cueButton=closed||stageOn&&!b.note?'':'<button class="'+(b.note?'':'empty')+'" onclick="cue('+(b.i+1)+')">'+esc(b.note||'+ Cue')+'</button>'
 cols[+right]+='<section><h3>'+heading+cueButton+'</h3>'+(closed?'':b.body)+'</section>'})
 if(stageOn&&!visible.length)cols[0]='<p>All sections are hidden. Exit stage and tap a heading to show it.</p>'
-$('sheet').innerHTML=cols.filter(Boolean).map(c=>'<article>'+c+'</article>').join('');resize();save()}
+let split=stageOn&&cols.every(Boolean)
+let separator=split?'<div id=divider><div id=grip role=separator tabindex=0 aria-label="Resize columns" aria-orientation=vertical aria-valuemin=25 aria-valuemax=75></div></div>':''
+$('sheet').classList.toggle('split',split)
+$('resetSplit').hidden=!split
+$('sheet').innerHTML=cols.filter(Boolean).map(c=>'<article>'+c+'</article>').join(separator)
+if(split)bindDivider()
+resize();save()}
+function orientationKey(){return innerWidth>=innerHeight?'landscape':'portrait'}
+function splitValue(){return song.stageWidths?.[orientationKey()]||50}
+function setSplit(value){
+ song.stageWidths ||= {}
+ song.stageWidths[orientationKey()]=Math.max(25,Math.min(75,Math.round(value)))
+ resize()
+}
+function bindDivider(){
+ const grip=$('grip'), sheet=$('sheet')
+ let pointer=null,offset=0,frame=0
+ grip.onpointerdown=e=>{
+  if(pointer!==null||e.button!==0)return
+  pointer=e.pointerId
+  offset=e.clientX-grip.getBoundingClientRect().left-22
+  grip.setPointerCapture(pointer)
+  grip.classList.add('dragging')
+ }
+ grip.onpointermove=e=>{
+  if(pointer!==e.pointerId)return
+  cancelAnimationFrame(frame)
+  frame=requestAnimationFrame(()=>{
+   let x=e.clientX-offset-sheet.getBoundingClientRect().left-sheet.clientLeft
+   setSplit(100*x/sheet.clientWidth)
+   if(pointer===null)save()
+  })
+ }
+ grip.onlostpointercapture=e=>{
+  if(pointer!==e.pointerId)return
+  pointer=null
+  grip.classList.remove('dragging');save()
+ }
+ grip.onkeydown=e=>{
+  let value={ArrowLeft:splitValue()-1,ArrowRight:splitValue()+1,Home:25,End:75,Enter:50}[e.key]
+  if(value===undefined)return
+  e.preventDefault();setSplit(value);save()
+ }
+}
 function resize(){let s=$('sheet');s.style.height=Math.max(150,innerHeight-s.getBoundingClientRect().top-42)+'px'
-let n=song.size||30;do{s.style.fontSize=n+'px';if(song.size||s.scrollHeight<=s.clientHeight&&s.scrollWidth<=s.clientWidth)break;n-=.5}while(n>=9)
+if($('grip')){
+ let value=splitValue()
+ s.style.setProperty('--left',value+'%')
+ $('grip').setAttribute('aria-valuenow',value)
+}
+if(song.size)s.style.fontSize=song.size+'px'
+else{
+ // Search in half-pixel increments to keep touch dragging responsive.
+ let low=18,high=stageOn?88:60
+ while(low<high){
+  let mid=Math.ceil((low+high)/2)
+  s.style.fontSize=mid/2+'px'
+  if(s.scrollHeight<=s.clientHeight&&s.scrollWidth<=s.clientWidth)low=mid
+  else high=mid-1
+ }
+ s.style.fontSize=low/2+'px'
+}
 $('fit').textContent='Aa　'+(song.size||'Fit');$('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
 window.onresize=resize
 function modal(title,html){popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;popup.showModal()}
