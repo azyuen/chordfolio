@@ -77,6 +77,30 @@ dialog.drawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(435px,96vw);max
 .drawer .entry button{min-width:38px}
 @media(max-width:840px){header{gap:5px;padding:0 10px}header button{padding:7px}.stage footer .fontControls button{width:33px}}
 @media(max-width:680px){header{height:auto;flex-wrap:wrap;padding:6px}header strong{display:none}header .push{margin-left:0}header button{flex:auto;padding:5px}.stage footer{flex-wrap:wrap;height:auto;min-height:42px}.stage #stageTitle{min-width:75px}}
+
+.drawer select{appearance:none;-webkit-appearance:none;height:46px;min-height:46px;border:1px solid #d4cfe2;border-radius:10px;padding:0 29px 0 12px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23604893' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;text-overflow:ellipsis;font-size:14px}
+.drawer #setChoice{background-color:#f5f1ff;border-color:#d4c6f6;color:#493286;font-size:16px}
+.drawer button{min-height:44px;touch-action:manipulation}
+.drawer>.row,.drawer>.bar,.tools{flex-shrink:0}
+.drawer .bar{gap:12px}
+.drawer .bar button{white-space:nowrap}
+.drawer #runningOrder .entry,.queue .entry{padding:10px 0}
+.number{display:grid;place-items:center;flex:none;width:27px;height:27px;background:#eae3ff;color:#5836ab;border-radius:8px;font-size:13px}
+dialog.drawer.builder{width:min(900px,100vw);padding:20px}
+.panelBody,.catalog,.queue{display:flex;min-height:0;min-width:0;flex:1 1 auto}
+.panelBody{flex-direction:row;overflow:hidden;height:0}
+.catalog,.queue{flex-direction:column;flex:1 1 0%}
+.queue{margin-left:16px;padding:16px;flex:0 0 41%;background:#f6f4fb;border-radius:14px}
+.queue>small{font-size:11px;letter-spacing:1.4px;font-weight:bold;color:#7356bc}
+.queue h2{margin:6px 0 14px;font-size:18px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex-shrink:0}
+.queue .entry{border-color:#e2ddec}
+.queue button{color:#725c95}
+#addedNote{font-size:14px;color:#593a9d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.builder .pick>b{font-size:13px;white-space:nowrap;color:#6744c9}
+.drawer .scroll{flex:1 1 auto;height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.drawer .bar{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:660px){.builder .panelBody{flex-direction:column}.queue{margin:6px 0 0;padding:8px;flex:0 0 30%}.queue>small{display:none}.queue h2{font-size:14px;margin:0 0 4px}dialog.drawer.builder{padding:12px}.drawer select{font-size:13px}.drawer .tools .row{margin-bottom:5px}}
+@media(max-height:490px){.builder .queue{display:none}.drawer .tools input{margin:0 0 5px}.drawer .row{margin-bottom:4px}}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="songsPanel()">☰ Songs</button><button onclick="sets()">Set list</button><button onclick="settings()">⚙ Settings</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
@@ -266,7 +290,7 @@ else{
 for(const id of ['fit','stageFit'])$(id).textContent=song.size?'Aa '+song.size:'Aa Fit'
 $('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
 window.onresize=resize
-function modal(title,html){popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;popup.showModal()}
+function modal(title,html){popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;if(!popup.open)popup.showModal()}
 function stepFont(delta){
  const current=parseFloat($('sheet').style.fontSize)
  song.size=Math.max(9,Math.min(60,current+delta))
@@ -299,16 +323,35 @@ function drawer(title,body){
  popup.scrollTop=0
 }
 popup.addEventListener('click',e=>{
- if(e.target===popup&&popup.className==='drawer'&&e.clientX>popup.getBoundingClientRect().right)popup.close()
+ if(e.target===popup&&popup.classList.contains('drawer')&&e.clientX>popup.getBoundingClientRect().right)popup.close()
 })
 function songsPanel(adding=false){
+ const keys=[...new Set(db.songs.map(s=>trans(s.key,s.shift||0)))].sort()
  drawer(adding?'Add songs':'Songs',
- '<div class=tools><input id=query type=search placeholder="Search titles, artists or lyrics" aria-label="Search songs" oninput="results()">'+
- '<div class=row><select id=order aria-label="Sort songs" onchange="sortMode=this.value;results()"><option value=title>Title A–Z</option><option value=artist>Artist</option><option value=new>Newest first</option><option value=old>Oldest first</option></select>'+
- '<select id=filter aria-label="Filter by written key" onchange="results()"><option value="">All keys</option>'+[...new Set(db.songs.map(s=>trans(s.key,s.shift||0)))].sort().map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><small id=total class=push></small></div></div>'+
- '<div class=scroll id=matches></div><div class=bar>'+(adding?'<button id=backSet class=primary onclick="sets()">Done</button>':'<button onclick="pasteChart()">Import link</button><button class=primary onclick="edit(true)">＋ New song</button>')+'</div>')
+ '<div class=panelBody><div class=catalog><div class=tools><input id=query type=search placeholder="Search titles, artists or lyrics" aria-label="Search songs" autocomplete=off>'+
+ '<div class=row><select id=order aria-label="Sort songs"><option value=title>Title A–Z</option><option value=artist>Artist</option><option value=new>Newest first</option><option value=old>Oldest first</option></select>'+
+ '<select id=filter aria-label="Filter by written key"><option value="">All keys</option>'+keys.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><small id=total class=push></small></div></div>'+
+ '<div class=scroll id=matches></div></div>'+
+ (adding?'<aside class=queue><small>PLAYING ORDER</small><h2 id=setName></h2><div class=scroll id=queueRows></div></aside>':'')+'</div>'+
+ '<div class=bar>'+(adding?'<b id=addedNote role=status></b><button id=backSet class=primary onclick="sets()">Done</button>':'<button onclick="pasteChart()">Import link</button><button class=primary onclick="edit(true)">＋ New song</button>')+'</div>')
+ if(adding){
+  popup.classList.add('builder')
+  $('setName').textContent=active().name
+  $('addedNote').textContent='Tap a song to add it'
+  showQueue()
+ }
  $('order').value=sortMode
+ $('query').value='';$('filter').selectedIndex=0
  $('matches').dataset.mode=adding?'add':'open'
+ $('query').oninput=results
+ $('order').onchange=()=>{sortMode=$('order').value;results()}
+ $('filter').onchange=results
+ $('matches').onclick=e=>{
+  const button=e.target.closest('button[data-song]')
+  if(!button)return
+  const i=Number(button.dataset.song)
+  if(adding)appendTrack(i);else chooseSong(i)
+ }
  results()
 }
 function info(s){
@@ -319,7 +362,8 @@ function results(){
  const list=db.songs.map((s,i)=>({s,i})).filter(({s})=>(!key||key===trans(s.key,s.shift||0))&&[s.title,s.artist,s.raw].join(' ').toLowerCase().includes(q))
  list.sort((a,b)=>sortMode==='new'?b.i-a.i:sortMode==='old'?a.i-b.i:String(a.s[sortMode]||'').localeCompare(String(b.s[sortMode]||''),undefined,{numeric:true,sensitivity:'base'})||a.s.title.localeCompare(b.s.title))
  $('total').textContent=list.length+' / '+db.songs.length
- $('matches').innerHTML=list.map(({s,i})=>'<div class=entry><button class="pick '+(!add&&db.index===i?'current':'')+'" onclick="'+(add?'appendTrack':'chooseSong')+'('+i+')">'+info(s)+(add?'<b id="mark'+i+'">＋</b>':db.index===i?'✓':'')+'</button>'+(add?'':'<button class=more aria-label="Song options" onclick="songActions('+i+')">•••</button>')+'</div>').join('')||'<p>No matching songs.</p>'
+ $('matches').innerHTML=list.map(({s,i})=>'<div class=entry><button class="pick '+(!add&&db.index===i?'current':'')+'" data-song="'+i+'">'+info(s)+(add?'<b id="mark'+i+'">＋</b>':db.index===i?'✓':'')+'</button>'+(add?'':'<button class=more aria-label="Song options" onclick="songActions('+i+')">•••</button>')+'</div>').join('')||'<p>No matching songs.</p>'
+ $('matches').scrollTop=0
  if(add)marks()
 }
 function chooseSong(i){song=db.songs[db.index=i];done();$('sheet').scrollTop=0}
@@ -336,7 +380,7 @@ function sets(){
  const a=active()
  drawer('Set list','<div class=row>'+(a?'<select id=setChoice aria-label="Choose set list" onchange="selectedSet=this.selectedIndex;sets()">'+lists().map((l,i)=>'<option '+(selectedSet===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select>':'')+'<button onclick="nameSet(false)">＋ New set</button></div>'+
  (a?'<div class=row><button onclick="nameSet(true)">Rename</button><button onclick="dropSet()">Delete set</button><small class=push>'+a.tracks.length+' songs</small></div><div class=scroll id=runningOrder>'+
- (a.tracks.map((id,i)=>'<div class=entry><b>'+(i+1)+'.</b>'+info(db.songs[id])+
+ (a.tracks.map((id,i)=>'<div class=entry><b class=number>'+(i+1)+'</b>'+info(db.songs[id])+
  '<button aria-label="Move up" '+(!i?'disabled':'')+' onclick="moveTrack('+i+',-1)">↑</button><button aria-label="Move down" '+(i===a.tracks.length-1?'disabled':'')+' onclick="moveTrack('+i+',1)">↓</button><button aria-label="Remove from set" onclick="moveTrack('+i+',0)">×</button></div>').join('')||'<p>Add songs in playing order. You can include a song more than once.</p>')+
  '</div><div class=bar><button onclick="songsPanel(true)">＋ Add songs</button><button class=primary '+(a.tracks.length?'':'disabled')+' onclick="startSet()">▶ Start set</button></div>':'<p>Create a set for a service or gig, then add songs in playing order.</p>'))
 }
@@ -353,10 +397,33 @@ function dropSet(){
 }
 function marks(){
  const t=active().tracks
- $('backSet').textContent='Done · '+t.length+' songs'
- db.songs.forEach((s,i)=>{const el=$('mark'+i);if(el){const count=t.filter(n=>n===i).length;el.textContent=count?'✓ '+count+'　＋':'＋'}})
+ $('backSet').textContent='Done ('+t.length+')'
+ db.songs.forEach((s,i)=>{
+  const el=$('mark'+i)
+  if(!el)return
+  const count=t.filter(n=>n===i).length
+  el.textContent=count?'✓ '+count+'  ＋':'＋ Add'
+  el.parentElement.classList.toggle('current',!!count)
+ })
 }
-function appendTrack(i){active().tracks.push(i);save();marks()}
+function showQueue(){
+ const rows=$('queueRows')
+ rows.innerHTML=active().tracks.map((id,n)=>'<div class=entry><b class=number>'+(n+1)+'</b>'+info(db.songs[id])+'<button aria-label="Remove song '+(n+1)+'" onclick="undoTrack('+n+')">×</button></div>').join('')||'<p>Choose songs from the library. Tap again for a repeat.</p>'
+ rows.scrollTop=rows.scrollHeight
+}
+function appendTrack(i){
+ const t=active().tracks
+ t.push(i)
+ if(!save()){t.pop();$('addedNote').textContent='Storage full. Song not added.';return}
+ $('addedNote').textContent='Added '+t.length+'. '+db.songs[i].title
+ showQueue();marks()
+}
+function undoTrack(n){
+ const t=active().tracks,[id]=t.splice(n,1)
+ if(!save()){t.splice(n,0,id);$('addedNote').textContent='Storage full';return}
+ $('addedNote').textContent='Removed '+db.songs[id].title
+ showQueue();marks()
+}
 function moveTrack(i,d){
  const t=active().tracks,y=$('runningOrder').scrollTop
  if(d&&t[i+d]===undefined)return
