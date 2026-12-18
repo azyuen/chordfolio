@@ -101,6 +101,21 @@ dialog.drawer.builder{width:min(900px,100vw);padding:20px}
 .drawer .bar{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:660px){.builder .panelBody{flex-direction:column}.queue{margin:6px 0 0;padding:8px;flex:0 0 30%}.queue>small{display:none}.queue h2{font-size:14px;margin:0 0 4px}dialog.drawer.builder{padding:12px}.drawer select{font-size:13px}.drawer .tools .row{margin-bottom:5px}}
 @media(max-height:490px){.builder .queue{display:none}.drawer .tools input{margin:0 0 5px}.drawer .row{margin-bottom:4px}}
+
+html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
+html.locked body>main{overflow:hidden;pointer-events:none}
+html.locked body>header,html.locked body>nav,html.locked body>footer{pointer-events:none}
+dialog,dialog::backdrop,.drawer .scroll{overscroll-behavior:contain}
+#sheet,.drawer,.drawer .scroll{touch-action:pan-y}
+#sheet{overscroll-behavior:contain}
+#popup input,#popup textarea,#popup select{font-size:16px}
+#runningOrder,#queueRows{position:relative;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#runningOrder .entry,#queueRows .entry{position:relative;min-height:66px}
+.dragHandle{touch-action:none;cursor:grab;width:44px;height:44px;border-radius:10px;display:flex;justify-content:center;gap:4px}
+.dragHandle:before{content:'';width:9px;height:18px;background:radial-gradient(circle,#896ac9 1.3px,transparent 1.6px) 0 0/4.5px 6px}
+.entry.moving{background:#eee7ff;z-index:3;border-radius:10px;box-shadow:0 5px 14px #30254233}
+.entry.moving .dragHandle{cursor:grabbing;background:#6948c9;color:white}
+@media(max-width:420px){#runningOrder .entry{gap:3px}#runningOrder .entry button{min-width:32px;padding:6px}}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="songsPanel()">☰ Songs</button><button onclick="sets()">Set list</button><button onclick="settings()">⚙ Settings</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
@@ -275,7 +290,8 @@ if(stageOn&&s.classList.contains('split')){
   g.setAttribute('aria-valuemin',lo);g.setAttribute('aria-valuemax',hi);g.setAttribute('aria-valuenow',Math.round(p[i]))
  })
 }
-if(song.size)s.style.fontSize=song.size+'px'
+const chosenSize=song[sizeField()]
+if(chosenSize)s.style.fontSize=chosenSize+'px'
 else{
  // Search in half-pixel increments to keep touch dragging responsive.
  let low=18,high=stageOn?88:60
@@ -287,16 +303,142 @@ else{
  }
  s.style.fontSize=low/2+'px'
 }
-for(const id of ['fit','stageFit'])$(id).textContent=song.size?'Aa '+song.size:'Aa Fit'
+$('fit').textContent=song.size?'Aa '+song.size:'Aa Fit'
+$('stageFit').textContent=song.stageSize?'Aa '+song.stageSize:'Aa Fit'
 $('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
-window.onresize=resize
-function modal(title,html){popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;if(!popup.open)popup.showModal()}
+window.onresize=()=>{if(!popup.open)resize()}
+function modal(title,html){popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;if(!popup.open){popup.showModal();lockChart(true)}}
+
+// Keep the underlying chart fixed while the library or editor owns the screen.
+let pinch=null, drag=null, blockTapUntil=0, lastTouchY=0
+const sheetEl=$('sheet')
+function prevent(e){if(e.cancelable)e.preventDefault()}
+function stopTap(){blockTapUntil=Date.now()+400}
+document.addEventListener('click',e=>{
+ if((popup.open&&!popup.contains(e.target))||(Date.now()<blockTapUntil&&e.detail&&!popup.contains(e.target))){
+  prevent(e);e.stopImmediatePropagation()
+ }
+},true)
+function lockChart(lock){
+ document.documentElement.classList.toggle('locked',lock)
+ for(const el of document.querySelectorAll('body>header,body>nav,body>main,body>footer'))el.inert=lock
+}
+popup.addEventListener('close',()=>{
+ if(!popup.open){lockChart(false);resize()}
+})
+function distance(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+function midpoint(t){return (t[0].clientY+t[1].clientY)/2}
+document.addEventListener('touchstart',e=>{
+ const t=e.touches
+ if(t.length===1){lastTouchY=t[0].clientY;return}
+ if(t.length!==2)return
+ if(popup.open){
+  const row=e.target.closest('#queueRows .entry,#runningOrder .entry')
+  if(row&&!drag)beginDrag(row,midpoint(t),null)
+  if(drag){drag.pointer=null;drag.y=midpoint(t)}
+  prevent(e);return
+ }
+ if(!sheetEl.contains(e.target))return
+ prevent(e)
+ pinch={distance:Math.max(1,distance(t)),size:parseFloat(sheetEl.style.fontSize),frame:0}
+},{capture:true,passive:false})
+document.addEventListener('touchmove',e=>{
+ const t=e.touches
+ if(popup.open){
+  if(drag&&drag.pointer===null&&t.length===2)drag.y=midpoint(t)
+  if(drag||t.length>1||!popup.contains(e.target)){prevent(e);return}
+  const box=e.target.closest('.scroll,textarea')||popup
+  const dy=t[0].clientY-lastTouchY
+  lastTouchY=t[0].clientY
+  if((dy>0&&box.scrollTop<=0)||(dy<0&&box.scrollTop+box.clientHeight>=box.scrollHeight-1))prevent(e)
+  return
+ }
+ if(!pinch)return
+ prevent(e)
+ if(t.length!==2)return
+ const value=Math.min(60,Math.max(9,Math.round(2*pinch.size*distance(t)/pinch.distance)/2))
+ pinch.pending=value
+ cancelAnimationFrame(pinch.frame)
+ pinch.frame=requestAnimationFrame(()=>{
+  if(!pinch||popup.open||value===pinch.size&&pinch.last==null)return
+  pinch.last=value;song[sizeField()]=value;resize()
+ })
+},{capture:true,passive:false})
+function endTouches(e){
+ if(drag&&drag.pointer===null&&e.touches.length<2){prevent(e);finishDrag(e.type==='touchcancel')}
+ if(!pinch)return
+ prevent(e);stopTap()
+ if(e.touches.length)return
+ cancelAnimationFrame(pinch.frame)
+ if(pinch.pending!=null&&(pinch.pending!==pinch.size||pinch.last!=null)){song[sizeField()]=pinch.pending;resize();save()}
+ pinch=null
+}
+for(const type of ['touchend','touchcancel'])document.addEventListener(type,endTouches,{capture:true,passive:false})
+for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>{
+ if(popup.open||pinch||sheetEl.contains(e.target))prevent(e)
+},{capture:true,passive:false})
+
+// Drag a numbered grip with one finger, or move a row with two fingers.
+function beginDrag(row,y,pointer){
+ if(drag)return
+ const box=row.parentElement,rows=Array.from(box.children),from=rows.indexOf(row)
+ const rect=row.getBoundingClientRect()
+ drag={box,row,rows,from,to:from,y,pointer,offset:y-rect.top,frame:0}
+ row.classList.add('moving')
+ function paint(){
+  const d=drag
+  if(!d)return
+  if(!popup.open||!box.isConnected){finishDrag(true);return}
+  const area=box.getBoundingClientRect()
+  if(d.y<area.top+32)box.scrollTop-=7
+  if(d.y>area.bottom-32)box.scrollTop+=7
+  const top=area.top+row.offsetTop-box.scrollTop
+  const dy=d.y-d.offset-top
+  row.style.transform='translateY('+dy+'px)'
+  const to=Math.max(0,Math.min(rows.length-1,from+Math.round(dy/rect.height)))
+  if(d.to!==to){
+   d.to=to
+   rows.forEach((r,i)=>{
+    if(i!==from)r.style.transform='translateY('+(i>from&&i<=to?-rect.height:i<from&&i>=to?rect.height:0)+'px)'
+   })
+  }
+  d.frame=requestAnimationFrame(paint)
+ }
+ paint()
+}
+function finishDrag(cancel){
+ const d=drag
+ if(!d)return
+ drag=null;cancelAnimationFrame(d.frame)
+ d.rows.forEach(r=>r.style.transform='')
+ d.row.classList.remove('moving')
+ if(cancel||d.from===d.to||!d.box.isConnected)return
+ const t=active().tracks,old=t.slice(),scroll=d.box.scrollTop
+ t.splice(d.to,0,t.splice(d.from,1)[0])
+ if(!save()){active().tracks=old;alert('Storage full. Order unchanged.');return}
+ if(d.box.id==='queueRows'){
+  showQueue();$('queueRows').scrollTop=scroll
+  $('addedNote').textContent='Moved to '+(d.to+1)+'. '+db.songs[t[d.to]].title
+ }else{sets();$('runningOrder').scrollTop=scroll}
+}
+popup.addEventListener('pointerdown',e=>{
+ const handle=e.target.closest('.dragHandle')
+ if(!handle||e.button!==0||drag)return
+ prevent(e);handle.setPointerCapture(e.pointerId)
+ beginDrag(handle.closest('.entry'),e.clientY,e.pointerId)
+})
+popup.addEventListener('pointermove',e=>{if(drag&&drag.pointer===e.pointerId)drag.y=e.clientY})
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+ popup.addEventListener(type,e=>{if(drag&&drag.pointer===e.pointerId)finishDrag(type!=='pointerup')})
+}
+function sizeField(){return stageOn?'stageSize':'size'}
+
 function stepFont(delta){
  const current=parseFloat($('sheet').style.fontSize)
- song.size=Math.max(9,Math.min(60,current+delta))
+ song[sizeField()]=Math.max(9,Math.min(60,current+delta))
  resize();save()
 }
-function sizeMenu(){modal('Chart size','<div class=row>'+[0,14,16,18,20,22,24,28].map(n=>'<button onclick="song.size='+n+';done()">'+(n||'Fit screen')+'</button>').join('')+'</div>')}
+function sizeMenu(){modal(stageOn?'Stage font size':'Song font size','<div class=row>'+[0,14,16,18,20,22,24,28].map(n=>'<button onclick="song[sizeField()]='+n+';done()">'+(n||'Fit screen')+'</button>').join('')+'</div>')}
 function done(){popup.close();render()}
 function cue(i){let exists=lines[i]?.startsWith('!');modal('Playing cue','<input id=msg placeholder="Leave blank to remove" value="'+esc(exists?lines[i].slice(1).trim():'')+'"><div class=row>'+['Build','Palm mute','Flat pick','Let ring'].map(x=>'<button onclick="msg.value=this.textContent">'+x+'</button>').join('')+'</div><button class=primary id=apply>Save cue</button>')
 $('apply').onclick=()=>{let v=$('msg').value.trim();lines.splice(i,+exists,...(v?['! '+v]:[]));remap(lines.join('\n'));done()}}
@@ -380,7 +522,7 @@ function sets(){
  const a=active()
  drawer('Set list','<div class=row>'+(a?'<select id=setChoice aria-label="Choose set list" onchange="selectedSet=this.selectedIndex;sets()">'+lists().map((l,i)=>'<option '+(selectedSet===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select>':'')+'<button onclick="nameSet(false)">＋ New set</button></div>'+
  (a?'<div class=row><button onclick="nameSet(true)">Rename</button><button onclick="dropSet()">Delete set</button><small class=push>'+a.tracks.length+' songs</small></div><div class=scroll id=runningOrder>'+
- (a.tracks.map((id,i)=>'<div class=entry><b class=number>'+(i+1)+'</b>'+info(db.songs[id])+
+ (a.tracks.map((id,i)=>'<div class=entry><b class="number dragHandle" title="Drag to reorder">'+(i+1)+'</b>'+info(db.songs[id])+
  '<button aria-label="Move up" '+(!i?'disabled':'')+' onclick="moveTrack('+i+',-1)">↑</button><button aria-label="Move down" '+(i===a.tracks.length-1?'disabled':'')+' onclick="moveTrack('+i+',1)">↓</button><button aria-label="Remove from set" onclick="moveTrack('+i+',0)">×</button></div>').join('')||'<p>Add songs in playing order. You can include a song more than once.</p>')+
  '</div><div class=bar><button onclick="songsPanel(true)">＋ Add songs</button><button class=primary '+(a.tracks.length?'':'disabled')+' onclick="startSet()">▶ Start set</button></div>':'<p>Create a set for a service or gig, then add songs in playing order.</p>'))
 }
@@ -408,7 +550,7 @@ function marks(){
 }
 function showQueue(){
  const rows=$('queueRows')
- rows.innerHTML=active().tracks.map((id,n)=>'<div class=entry><b class=number>'+(n+1)+'</b>'+info(db.songs[id])+'<button aria-label="Remove song '+(n+1)+'" onclick="undoTrack('+n+')">×</button></div>').join('')||'<p>Choose songs from the library. Tap again for a repeat.</p>'
+ rows.innerHTML=active().tracks.map((id,n)=>'<div class=entry><b class="number dragHandle" title="Drag to reorder">'+(n+1)+'</b>'+info(db.songs[id])+'<button aria-label="Remove song '+(n+1)+'" onclick="undoTrack('+n+')">×</button></div>').join('')||'<p>Choose songs from the library. Tap again for a repeat.</p>'
  rows.scrollTop=rows.scrollHeight
 }
 function appendTrack(i){
