@@ -27,11 +27,38 @@ main.three h3 button{max-width:100%;overflow-wrap:anywhere}
 #updateApp{background:#6948c9;color:white;border:0}
 #updateApp:not([hidden])~span,.stage #updateApp{display:none}
 #updateStatus{font-size:13px;color:#625b73}
-.stage #syncBadge,#syncBadge:not(:empty)~span{display:none}#syncBadge{color:#6745af}footer:has(#syncBadge:not(:empty)) span{display:none}</style>
+.stage #syncBadge,#syncBadge:not(:empty)~span{display:none}#syncBadge{color:#6745af}footer:has(#syncBadge:not(:empty)) span{display:none}
+.fontControls .sizeReadout{width:68px;font-size:14px}
+.fontControls button{touch-action:manipulation}
+footer .fontControls,#stageTitle,#stageKey{display:none}
+.stage footer{max-width:none;white-space:nowrap;gap:8px;padding:0 1.6vw;background:#efedf5}
+.stage #stageTitle,.stage #stageKey{display:block;color:#312a48;font-size:14px}
+.stage #stageTitle{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;font-size:16px}
+.stage footer .fontControls{display:flex;gap:3px}
+.stage footer .fontControls button{min-height:36px;height:36px;width:36px;padding:0}
+.stage footer .fontControls .sizeReadout{width:64px;font-size:13px}
+.stage #statusText{margin:0}
+@media(max-width:900px){
+ nav{padding:0 1.5vw;gap:5px}
+ nav .group button:not(.sizeReadout){width:36px}
+ nav .group{gap:2px}
+ nav>select{max-width:141px}
+ .stage #statusText{display:none}
+ .stage footer{gap:6px}
+}
+@media(max-width:740px){
+ nav{flex-wrap:wrap;height:auto;padding:8px}
+ nav>div:first-child{width:100%}
+ .stage footer .fontControls{display:none}
+ .stage footer{padding:0 4px;gap:4px}
+ .stage #stageTitle,.stage #stageKey,.stage #stageCapo,.stage footer button{font-size:12px}
+ .stage footer button,.stage #stageCapo{padding:5px}
+}
+</style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="library()">☰　Songs</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
-<button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><button id=fit onclick="sizeMenu()">Aa　Fit</button><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b hidden id=stageCapo></b><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=resetSplit onclick="resetWidths()" aria-label="Reset columns to equal widths">50 / 50</button><small id=syncBadge></small><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
+<button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=fit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><button class=primary onclick="stage()">⛶　Stage</button></nav>
+<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=resetSplit onclick="resetWidths()" aria-label="Reset columns to equal widths">50 / 50</button><small id=syncBadge></small><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sample={index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -83,7 +110,10 @@ function fold(id){
 function render(){
 $('capo').textContent=song.capo?'Capo '+song.capo+' ('+soundingKey(song.capo)+')':'Capo off'
 $('capo').className=song.capo?'active':''
-$('stageCapo').hidden=!stageOn||!song.capo
+$('stageTitle').textContent=song.title
+$('stageTitle').title=song.title
+$('stageKey').textContent='Key '+trans(song.key)
+$('stageCapo').hidden=!stageOn
 $('stageCapo').textContent=$('capo').textContent
 $('titleText').textContent=song.title;$('artist').textContent=song.artist;$('keyText').textContent='Key '+trans(song.key);$('layout').selectedIndex=song.layout
 lines=song.raw.split('\n');let blocks=[],b
@@ -206,9 +236,15 @@ else{
  }
  s.style.fontSize=low/2+'px'
 }
-$('fit').textContent='Aa　'+(song.size||'Fit');$('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
+for(const id of ['fit','stageFit'])$(id).textContent=song.size?'Aa '+song.size:'Aa Fit'
+$('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
 window.onresize=resize
 function modal(title,html){popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;popup.showModal()}
+function stepFont(delta){
+ const current=parseFloat($('sheet').style.fontSize)
+ song.size=Math.max(9,Math.min(60,current+delta))
+ resize();save()
+}
 function sizeMenu(){modal('Chart size','<div class=row>'+[0,14,16,18,20,22,24,28].map(n=>'<button onclick="song.size='+n+';done()">'+(n||'Fit screen')+'</button>').join('')+'</div>')}
 function done(){popup.close();render()}
 function cue(i){let exists=lines[i]?.startsWith('!');modal('Playing cue','<input id=msg placeholder="Leave blank to remove" value="'+esc(exists?lines[i].slice(1).trim():'')+'"><div class=row>'+['Build','Palm mute','Flat pick','Let ring'].map(x=>'<button onclick="msg.value=this.textContent">'+x+'</button>').join('')+'</div><button class=primary id=apply>Save cue</button>')
