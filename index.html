@@ -177,11 +177,63 @@ summary{cursor:pointer;color:#6744be;padding:12px 0;font-weight:bold}
 #countCard strong{font-size:clamp(68px,11vmin,92px);line-height:1;letter-spacing:-.04em}
 #metronome #countCard.lit{background:#6841c4}
 #metronome #countCard.firstBeat.lit,#metronome #countCard.go{background:#047459;border-color:#aff6d9}
+
+.stageInfo,#trackGroup[hidden]{display:none}
+.stage footer{height:46px;padding:0 10px;gap:9px;flex-wrap:nowrap}
+.stage .stageInfo{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.stage footer .stageInfo #stageTitle{flex:0 1 auto;margin:0;min-width:0}
+.stage footer #stageKey{border-left:1px solid #cfcadb;padding-left:10px}
+.stage footer #stageCapo{background:transparent;padding:0;color:#6344a3}
+.stage footer .segments,.stage footer #metronome,.stage footer #exitBtn{
+ display:flex;align-items:center;gap:0;background:white;border:1px solid #cec9df;border-radius:10px;
+ color:#41365e;height:40px;box-sizing:border-box;flex:none
+}
+.stage footer .segments button:not(#countCard),.stage footer #exitBtn{
+ display:flex;align-items:center;justify-content:center;gap:5px;font:600 14px Arial;
+ height:38px;min-height:38px;padding:0 9px;color:#41365e;touch-action:manipulation
+}
+.stage footer .segments button:not(#countCard){background:transparent;border:0;border-radius:0;min-width:38px;padding:0 6px}
+.stage footer .segments button:not(#countCard)+button{border-left:1px solid #dfdbea}
+.stage footer .segments #stageFit{width:62px}
+.stage footer #metronome #countIn:not(.counting){width:107px;color:#5936aa}
+.stage footer #metronome #countIn.counting{font-size:18px;color:white;border-radius:9px 0 0 9px;background:#322b4b}
+.stage footer #metronome #countIn.counting.lit{background:#7548d0}
+.stage footer #metronome #countIn.counting.firstBeat.lit{background:#05795e}
+.stage footer #exitBtn{height:40px;gap:6px}
+.stage footer svg{flex:none}
+.stage footer .segments button:active:not(#countCard){background:#eee8ff}
+.stage footer .segments button:disabled{opacity:.4}
+#popup .keepCue{display:flex;gap:9px;align-items:center;padding:14px 0;cursor:pointer}
+#popup #keepCue{width:21px;height:21px;margin:0;accent-color:#6841c4}
+h3 .pinnedCue{max-width:58%;white-space:normal;overflow-wrap:anywhere}
+.stage .cueSummary h3{letter-spacing:.07em;gap:7px;overflow-wrap:anywhere}
+.stage .cueSummary h3:after{display:none}
+.stage .cueSummary h3:before{flex:none}
+@media(max-width:920px){
+ .stage footer{gap:6px;padding:0 6px}
+ .stage .stageInfo{display:grid;grid-template-columns:auto 1fr;gap:1px 8px}
+ .stage footer .stageInfo #stageTitle{grid-column:1/-1;font-size:15px}
+ .stage footer #stageKey{border:0;padding:0}
+ .stage footer #exitBtn{font-size:13px}
+}
+@media(max-width:715px){
+ .stage footer{flex-wrap:wrap;height:auto;min-height:46px;padding:4px;gap:4px;justify-content:flex-end}
+ .stage .stageInfo{flex:1 0 100%;display:flex}
+ .stage footer .stageInfo #stageTitle{margin-right:auto}
+ .stage footer #exitBtn svg{display:none}
+ .stage footer .segments #stageFit{width:52px}
+}
+@media(max-width:490px){
+ .stage footer #trackGroup{order:-1}
+ .stage .stageInfo{flex:1 0 55%;display:grid;order:-2}
+ .stage footer #exitBtn{padding:0 5px}
+ .stage footer #metronome #countIn:not(.counting){width:92px;font-size:12px}
+}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="songsPanel()">☰ Songs</button><button onclick="sets()">Set list</button><button onclick="shapesHome()">Shapes</button><button onclick="settings()">⚙ Settings</button><button id=tempoButton onclick="tempoMenu()" aria-label="Tempo and count-in">Tempo</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
 <button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=fit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)">‹ Prev</button><button hidden class=primary id=nextTrack onclick="stepTrack(1)">Next ›</button><small id=syncBadge></small><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button><div id=metronome><button hidden id=countCard aria-label="Stop count-in" onclick="stopCount()"><small id=countBar></small><strong id=countBeat></strong></button><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()">⚙</button></div></footer><dialog id=popup></dialog>
+<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><div class=stageInfo><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><small id=syncBadge></small><small class=push id=statusText></small><div id=trackGroup class=segments role=group aria-label="Set list" hidden><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button hidden id=nextTrack aria-label="Next song" onclick="stepTrack(1)">Next<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="group fontControls segments" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div><div id=metronome class=segments role=group aria-label="Count-in"><button hidden id=countCard aria-label="Stop count-in" onclick="stopCount()"><small id=countBar></small><strong id=countBeat></strong></button><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M12 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></div><button id=exitBtn hidden onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>Exit stage</button></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sample={index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -235,10 +287,11 @@ function render(){
 $('capo').textContent=song.capo?'Capo '+song.capo+' ('+soundingKey(song.capo)+')':'Capo off'
 $('capo').className=song.capo?'active':''
 $('stageTitle').textContent=(playing?(playing.position+1)+'. ':'')+song.title
+$('trackGroup').hidden=!playing
 $('prevTrack').hidden=$('nextTrack').hidden=!playing
 $('prevTrack').disabled=!playing||playing.position===0
 $('nextTrack').disabled=!playing||playing.position===playing.tracks.length-1
-$('nextTrack').textContent=playing&&$('nextTrack').disabled?'End of set':'Next ›'
+$('nextTrack').setAttribute('aria-label',playing&&$('nextTrack').disabled?'End of set':'Next song')
 $('stageTitle').title=song.title
 $('stageKey').textContent='Key '+trans(song.key)
 $('stageCapo').hidden=!stageOn
@@ -258,7 +311,14 @@ for(let j=1;j<parts.length;j+=2){let c=trans(parts[j]),id=i+'-'+j, v=song.voices
 b.body+='<div class=line'+(instrumental?' data-instrumental':'')+'>'+html+'</div>'
 })
 let hidden=new Set(song.hiddenSections||[])
-let visible=blocks.filter(b=>!hidden.has(b.i))
+const pinned=new Set(song.stageCues||[]),counts=new Map()
+for(const block of blocks){
+ const name=block.name.trim().toLowerCase()
+ block.number=(counts.get(name)||0)+1
+ counts.set(name,block.number)
+ block.showCue=!!block.note&&pinned.has(block.i)
+}
+let visible=blocks.filter(b=>!hidden.has(b.i)||b.showCue)
 let items=stageOn?visible:blocks
 let cuts=song.layout===3?thirds(items,hidden):[]
 let cols=song.layout===3?['','','']:['','']
@@ -266,9 +326,11 @@ items.forEach((b,i)=>{
 let column=song.layout===3?cuts.filter(x=>i>=x).length:
  song.layout===2?0:song.layout===1?Number(i>=Math.ceil(items.length/2)):Number(!/^verse/i.test(b.name.trim()))
 let closed=hidden.has(b.i)
-let heading=stageOn?esc(b.name):'<button class=fold aria-expanded="'+!closed+'" onclick="fold('+b.i+')">'+(closed?'▸ ':'▾ ')+esc(b.name)+'</button>'
-let cueButton=closed||stageOn&&!b.note?'':'<button class="'+(b.note?'':'empty')+'" onclick="cue('+(b.i+1)+')">'+esc(b.note||'+ Cue')+'</button>'
-cols[column]+='<section><h3>'+heading+cueButton+'</h3>'+(closed?'':b.body)+'</section>'})
+let label=b.name
+if(closed&&b.showCue&&counts.get(label.trim().toLowerCase())>1&&!/\d\s*$/.test(label))label+=' '+b.number
+let heading=stageOn?esc(label):'<button class=fold aria-expanded="'+!closed+'" onclick="fold('+b.i+')">'+(closed?'▸ ':'▾ ')+esc(label)+'</button>'
+let cueButton=stageOn&&!b.note?'':'<button class="'+(b.showCue?'pinnedCue':b.note?'':'empty')+'" onclick="cue('+(b.i+1)+','+b.i+')">'+esc(b.note||'+ Cue')+'</button>'
+cols[column]+=(closed&&b.showCue?'<section class=cueSummary><h3>':'<section><h3>')+heading+cueButton+'</h3>'+(closed?'':b.body)+'</section>'})
 if(stageOn&&!visible.length)cols[0]='<p>All sections are hidden. Exit stage and tap a heading to show it.</p>'
 cols=cols.filter(Boolean)
 let split=stageOn&&cols.length>1
@@ -511,7 +573,7 @@ function tempoLabels(){
  const m=tempoFor(song)
  $('tempoButton').textContent=m.bpm+' bpm · '+m.meter
  if(!pulse){
-  $('countIn').textContent='▶ Count '+m.bpm
+  $('countIn').innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l13 8-13 8Z"/></svg>Count '+m.bpm
   $('countIn').setAttribute('aria-label','Count in '+m.bars+' bars at '+m.bpm+' BPM, '+m.meter)
  }
 }
@@ -646,9 +708,18 @@ function stepFont(delta){
 }
 function sizeMenu(){modal(stageOn?'Stage font size':'Song font size','<div class=row>'+[0,14,16,18,20,22,24,28].map(n=>'<button onclick="song[sizeField()]='+n+';done()">'+(n||'Fit screen')+'</button>').join('')+'</div>')}
 function done(){popup.close();render()}
-function cue(i){let exists=lines[i]?.startsWith('!');modal('Playing cue','<input id=msg placeholder="Leave blank to remove" value="'+esc(exists?lines[i].slice(1).trim():'')+'"><div class=row>'+['Build','Palm mute','Flat pick','Let ring'].map(x=>'<button onclick="msg.value=this.textContent">'+x+'</button>').join('')+'</div><button class=primary id=apply>Save cue</button>')
-$('apply').onclick=()=>{let v=$('msg').value.trim();lines.splice(i,+exists,...(v?['! '+v]:[]));remap(lines.join('\n'));done()}}
-function remap(raw){let old=song.raw.split('\n'),used=new Set(),voices={},hidden=new Set(song.hiddenSections||[]),next=hidden.has(-1)?[-1]:[];raw.split('\n').forEach((l,i)=>{let k=old.findIndex((a,j)=>a===l&&!used.has(j));if(k>=0&&hidden.has(k))next.push(i);used.add(k);for(let id in song.voices)if(id.startsWith(k+'-'))voices[i+'-'+id.split('-')[1]]=song.voices[id]});song.hiddenSections=next;song.voices=voices;song.raw=raw}
+function cue(i,section){
+let option=section===undefined?'':'<label class=keepCue><input type=checkbox id=keepCue '+((song.stageCues||[]).includes(section)?'checked':'')+'>Keep cue on Stage when collapsed</label>'
+let exists=lines[i]?.startsWith('!');modal('Playing cue','<input id=msg placeholder="Leave blank to remove" value="'+esc(exists?lines[i].slice(1).trim():'')+'"><div class=row>'+['Build','Palm mute','Flat pick','Let ring'].map(x=>'<button onclick="msg.value=this.textContent">'+x+'</button>').join('')+'</div>'+option+'<button class=primary id=apply>Save cue</button>')
+$('apply').onclick=()=>{let v=$('msg').value.trim()
+ if(section!==undefined){
+  const pins=new Set(song.stageCues||[])
+  if(v&&$('keepCue').checked)pins.add(section)
+  else pins.delete(section)
+  song.stageCues=[...pins]
+ }
+ lines.splice(i,+exists,...(v?['! '+v]:[]));remap(lines.join('\n'));done()}}
+function remap(raw){let old=song.raw.split('\n'),used=new Set(),voices={},hidden=new Set(song.hiddenSections||[]),next=hidden.has(-1)?[-1]:[],pins=new Set(song.stageCues||[]),mapped=pins.has(-1)&&raw.startsWith('!')?[-1]:[],updated=raw.split('\n');updated.forEach((l,i)=>{let k=old.findIndex((a,j)=>a===l&&!used.has(j));if(k>=0&&hidden.has(k))next.push(i);if(k>=0&&pins.has(k)&&updated[i+1]?.startsWith('!'))mapped.push(i);used.add(k);for(let id in song.voices)if(id.startsWith(k+'-'))voices[i+'-'+id.split('-')[1]]=song.voices[id]});song.hiddenSections=next;song.stageCues=mapped;song.voices=voices;song.raw=raw}
 
 const tuning=[40,45,50,55,59,64], fretsLabel='EADGBe'
 const formulas={'':[0,4,7],m:[0,3,7],5:[0,7],sus2:[0,2,7],sus4:[0,5,7],dim:[0,3,6],aug:[0,4,8],
@@ -1128,6 +1199,7 @@ function readChart(input){
   out[field]=n
  }
  if(data.tempo)out.tempo={...tempoFor(data),sound:false}
+ if(Array.isArray(data.stageCues))out.stageCues=data.stageCues.filter(n=>Number.isInteger(n)&&n>=-1&&n<700)
  if(Array.isArray(data.hiddenSections))out.hiddenSections=data.hiddenSections.filter(n=>Number.isInteger(n)&&n>=-1&&n<700)
  if(data.voices&&typeof data.voices==='object'){
   out.voices={}
@@ -1163,7 +1235,7 @@ function previewChart(input){
  let item
  try{item=readChart(input)}catch(e){alert(e.message);return}
  const sameTitle=s=>s.title.trim().toLowerCase()===item.title.toLowerCase()
- const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&JSON.stringify(tempoFor(s))===JSON.stringify(tempoFor(item))&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
+ const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&JSON.stringify(tempoFor(s))===JSON.stringify(tempoFor(item))&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.stageCues||[])===JSON.stringify(item.stageCues||[])&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
  const exists=db.songs.some(sameTitle)
  const key=trans(item.key,item.shift)
  modal('Chart preview','<h2>'+esc(item.title)+'</h2><p>'+esc(item.artist)+'</p><b>Key '+esc(key)+' · '+(item.capo?'Capo '+item.capo+' ('+esc(trans(key,item.capo%12))+')':'Capo off')+' · '+layoutNames[item.layout]+'</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:36vh;overflow:auto;background:#f5f2fc;padding:14px;border-radius:10px;font:16px/1.6 Arial">'+esc(item.raw).replace(/\[([^\]\n]+)\]/g,'<b style="color:#6948c9">[$1]</b>')+'</pre><p>'+(exact>=0?'This chart is already in Settings.':exists?'A song with this title exists. This will add a separate arrangement.':cloud&&db.sync?.enabled?'Saves here and syncs when online.':'Saves to this device. '+(cloud?'Enable sync under Settings to use it elsewhere.':''))+'</p><div class=row><button onclick="popup.close()">Cancel</button><button class="primary push" id=addChart>'+(exact>=0?'Open existing':exists?'Add as copy':'Add to Songs')+'</button></div>')
