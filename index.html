@@ -119,11 +119,35 @@ dialog,dialog::backdrop,.drawer .scroll{overscroll-behavior:contain}
 .entry.moving{background:#eee7ff;z-index:3;border-radius:10px;box-shadow:0 5px 14px #30254233}
 .entry.moving .dragHandle{cursor:grabbing;background:#6948c9;color:white}
 @media(max-width:420px){#runningOrder .entry{gap:3px}#runningOrder .entry button{min-width:32px;padding:6px}}
+
+#metronome{display:none}
+.stage #metronome{display:flex;gap:2px}
+#metronome button{height:38px;min-height:38px;padding:0;border-color:#cfc4e8;color:#573799;background:#f9f6ff;touch-action:manipulation}
+#metronome #countIn{width:109px;font-size:14px;font-variant-numeric:tabular-nums;border-radius:9px 3px 3px 9px}
+#metronome #beatOptions{width:38px;font-size:19px;border-radius:3px 9px 9px 3px}
+#metronome #countIn.counting{font-size:21px;background:#322b4b;color:#fff;white-space:pre}
+#metronome #countIn.lit{background:#7548d0}
+#metronome #countIn.firstBeat.lit{background:#05795e}
+.tempoBox>label{display:block;padding:8px 0;font-weight:bold}
+.tempoBox>label[hidden]{display:none}
+.tempoBox input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:0 8px 0 0;accent-color:#6948c9}
+.tempoBox .row label{flex:1;min-width:120px}
+.tempoBox select{width:100%;margin-top:6px}
+.tempoBox button,.tempoBox select{min-height:44px;min-width:44px;touch-action:manipulation}
+#popup #bpm{width:85px;text-align:center;margin:0;font-size:21px;font-weight:bold}
+#tempoTitle{color:#6840bb;overflow-wrap:anywhere}
+@media(max-width:920px){header{gap:5px;padding-inline:10px}header button{padding:7px;font-size:13px}header svg{display:none}.stage footer{gap:4px;padding:0 6px}.stage footer button{padding-inline:6px}.stage footer #stageTitle{font-size:14px}.stage footer #stageCapo{padding:5px}}
+@media(max-width:810px){header strong{font-size:17px}header button{padding-inline:5px}.stage footer .fontControls .sizeReadout{width:53px;font-size:12px}
+.stage footer #stageCapo,.stage footer #stageKey,.stage footer #exitBtn,.stage footer #prevTrack,.stage footer #nextTrack{font-size:12px}
+.stage footer #stageCapo{padding-inline:3px}
+.stage footer #metronome #countIn{width:96px;font-size:13px}
+.stage footer #metronome #countIn.counting{font-size:19px}}
+@media(max-width:747px){header{flex-wrap:wrap;height:auto;padding:5px}header strong{display:none}header .push{margin-left:0}.stage footer{flex-wrap:wrap;height:auto;min-height:42px}.stage footer #stageTitle{min-width:86px}#metronome{margin-left:auto}}
 </style>
-<header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="songsPanel()">☰ Songs</button><button onclick="sets()">Set list</button><button onclick="settings()">⚙ Settings</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
+<header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="songsPanel()">☰ Songs</button><button onclick="sets()">Set list</button><button onclick="settings()">⚙ Settings</button><button id=tempoButton onclick="tempoMenu()" aria-label="Tempo and count-in">Tempo</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
 <button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=fit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)">‹ Prev</button><button hidden class=primary id=nextTrack onclick="stepTrack(1)">Next ›</button><small id=syncBadge></small><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button></footer><dialog id=popup></dialog>
+<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)">‹ Prev</button><button hidden class=primary id=nextTrack onclick="stepTrack(1)">Next ›</button><small id=syncBadge></small><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button><div id=metronome><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()">⚙</button></div></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sample={index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -159,7 +183,7 @@ const notes='C C# D Eb E F F# G Ab A Bb B'.split(' '),pitch=n=>('C D EF G A B'.i
 function trans(c,k=song.shift||0){return k?c.replace(/(^|\/)([A-G][#b]?)/g,(_,a,n)=>a+notes[(pitch(n)+k+120)%12]):c}
 function save(){if(cloud){const next=JSON.stringify(libraryData());if(previous!==next){previous=next;db.sync ||= {enabled:false,version:""};db.sync.dirty=true;if(db.sync.enabled){message="Changes pending";stateLine();scheduleSync()}}}try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup';return false}return true}
 function shiftKey(d){song.shift=((song.shift||0)+d+12)%12;render()}
-function stage(){if(stageOn)playing=null;stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render();if(!stageOn)incoming()}
+function stage(){stopCount();if(stageOn)playing=null;stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render();if(!stageOn)incoming()}
 function soundingKey(fret){
  const shape=trans(song.key)
  return trans(shape,fret%12)
@@ -173,6 +197,7 @@ function fold(id){
  song.hiddenSections=[...hidden];render()
 }
 function render(){
+ tempoLabels()
 $('capo').textContent=song.capo?'Capo '+song.capo+' ('+soundingKey(song.capo)+')':'Capo off'
 $('capo').className=song.capo?'active':''
 $('stageTitle').textContent=(playing?(playing.position+1)+'. ':'')+song.title
@@ -312,7 +337,7 @@ $('fit').textContent=song.size?'Aa '+song.size:'Aa Fit'
 $('stageFit').textContent=song.stageSize?'Aa '+song.stageSize:'Aa Fit'
 $('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
 window.onresize=()=>{if(!popup.open)resize()}
-function modal(title,html){popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;if(!popup.open){popup.showModal();lockChart(true)}}
+function modal(title,html){stopCount();popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;if(!popup.open){popup.showModal();lockChart(true)}}
 
 // Keep the underlying chart fixed while the library or editor owns the screen.
 let pinch=null, drag=null, blockTapUntil=0, lastTouchY=0
@@ -436,6 +461,132 @@ popup.addEventListener('pointermove',e=>{if(drag&&drag.pointer===e.pointerId)dra
 for(const type of ['pointerup','pointercancel','lostpointercapture']){
  popup.addEventListener(type,e=>{if(drag&&drag.pointer===e.pointerId)finishDrag(type!=='pointerup')})
 }
+
+// Tempo is stored with the chart. Continuous playback is a one-run choice.
+const meters=['2/4','3/4','4/4','5/4','6/4','3/8','6/8','7/8','9/8','12/8']
+let pulse=null, audioCtx=null
+function tempoFor(s){
+ const m=s.tempo||{}
+ const meter=meters.includes(m.meter)?m.meter:'4/4'
+ const grouped=['6/8','9/8','12/8'].includes(meter)&&m.grouped===true
+ return {meter,grouped,bpm:Number.isInteger(m.bpm)&&m.bpm>=30&&m.bpm<=240?m.bpm:90,
+  bars:[1,2,4].includes(m.bars)?m.bars:2,sound:m.sound===true,
+  beats:parseInt(meter)/(grouped?3:1)}
+}
+function tempoLabels(){
+ const m=tempoFor(song)
+ $('tempoButton').textContent=m.bpm+' bpm · '+m.meter
+ if(!pulse){
+  $('countIn').textContent='▶ Count '+m.bpm
+  $('countIn').setAttribute('aria-label','Count in '+m.bars+' bars at '+m.bpm+' BPM, '+m.meter)
+ }
+}
+function tempoMenu(){
+ stopCount()
+ const m=tempoFor(song)
+ modal('Tempo & count-in','<div class=tempoBox><b id=tempoTitle></b><p>Set the pulse for this song.</p>'+
+ '<label for=bpm>Beats per minute</label><div class=row><button id=slower>−</button><input type=number inputmode=numeric min=30 max=240 id=bpm><button id=faster>+</button><button id=tapTempo>Tap tempo</button></div>'+
+ '<div class=row><label>Time signature<select id=meter>'+meters.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'+
+ '<label>Count-in<select id=bars><option value=1>1 bar</option><option value=2>2 bars</option><option value=4>4 bars</option></select></label></div>'+
+ '<label id=groupChoice><input type=checkbox id=groupBeats> Count in dotted quarters</label>'+
+ '<p id=beatInfo></p><label><input type=checkbox id=clickSound> Add an audible click</label>'+
+ '<div class=row><button id=applyTempo class=primary>Save</button>'+(stageOn?'<button id=keepBeat>Save & keep counting</button>':'')+'</div>'+
+ '<small>Stage starts with a visual count-in. Tap the beat display to stop.</small></div>')
+ $('tempoTitle').textContent=song.title
+ $('bpm').value=m.bpm;$('meter').value=m.meter;$('bars').value=m.bars
+ $('clickSound').checked=m.sound;$('groupBeats').checked=m.grouped
+ const read=()=>tempoFor({tempo:{bpm:Number($('bpm').value),meter:$('meter').value,bars:Number($('bars').value),sound:$('clickSound').checked,grouped:$('groupBeats').checked}})
+ function explain(){
+  const v=read()
+  $('groupChoice').hidden=!['6/8','9/8','12/8'].includes(v.meter)
+  $('beatInfo').textContent=v.beats+' pulses per bar · '+v.beats*v.bars+' beats before you start'
+ }
+ for(const id of ['meter','bars','groupBeats'])$(id).onchange=explain
+ explain()
+ const adjust=v=>$('bpm').value=Math.min(240,Math.max(30,Math.round(v)))
+ $('slower').onclick=()=>adjust(Number($('bpm').value)-1)
+ $('faster').onclick=()=>adjust(Number($('bpm').value)+1)
+ let taps=[]
+ $('tapTempo').onclick=()=>{
+  const now=performance.now()
+  if(now-taps[taps.length-1]>2200)taps=[]
+  taps.push(now);taps=taps.slice(-7)
+  if(taps.length>1)adjust(60000*(taps.length-1)/(now-taps[0]))
+  $('tapTempo').textContent='Tap · '+taps.length
+ }
+ function apply(continuous){
+  if(!$('bpm').value||!$('bpm').reportValidity()){ $('bpm').focus();return }
+  song.tempo=read();done()
+  if(continuous)startCount(true)
+ }
+ $('applyTempo').onclick=()=>apply(false)
+ if(stageOn)$('keepBeat').onclick=()=>apply(true)
+}
+function stopCount(){
+ const p=pulse
+ if(!p)return
+ pulse=null
+ clearInterval(p.timer);cancelAnimationFrame(p.frame)
+ for(const node of p.nodes){try{node.stop()}catch{}}
+ $('countIn').className=''
+ tempoLabels()
+}
+function clickAt(p,time,accent){
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain()
+ osc.frequency.value=accent?1320:880
+ gain.gain.setValueAtTime(0.001,time)
+ gain.gain.exponentialRampToValueAtTime(0.18,time+0.002)
+ gain.gain.exponentialRampToValueAtTime(0.001,time+0.045)
+ osc.connect(gain);gain.connect(audioCtx.destination)
+ p.nodes.add(osc);osc.onended=()=>{p.nodes.delete(osc);osc.disconnect();gain.disconnect()}
+ osc.start(time);osc.stop(time+0.05)
+}
+function startCount(continuous=false){
+ if(pulse){stopCount();return}
+ if(!stageOn)return
+ const m=tempoFor(song),interval=60/m.bpm,total=m.beats*m.bars
+ const p=pulse={nodes:new Set(),index:-1,next:0}
+ const button=$('countIn')
+ button.setAttribute('aria-label','Stop counting')
+ button.textContent='Ready'
+ if(m.sound){
+  try{
+   audioCtx ||= new (window.AudioContext||window.webkitAudioContext)()
+   audioCtx.resume().catch(()=>{})
+  }catch{audioCtx=null}
+ }
+ const origin=performance.now()+100
+ function schedule(){
+  if(pulse!==p||!audioCtx||audioCtx.state!=='running')return
+  const elapsed=(performance.now()-origin)/1000
+  while((continuous||p.next<total)&&p.next*interval<=elapsed+0.12){
+   const delay=p.next*interval-elapsed
+   if(delay>=-0.025)clickAt(p,audioCtx.currentTime+Math.max(0,delay),p.next%m.beats===0)
+   p.next++
+  }
+ }
+ function show(){
+  if(pulse!==p)return
+  const elapsed=(performance.now()-origin)/1000
+  const n=Math.floor(elapsed/interval)
+  if(!continuous&&elapsed>=total*interval+Math.min(interval,0.55)){stopCount();return}
+  if(n>=0&&n!==p.index){
+   p.index=n
+   const beat=n%m.beats+1,bar=Math.floor(n/m.beats)+1
+   const go=n===total
+   button.className='counting'+(beat===1?' firstBeat':'')
+   button.textContent=go?'GO':(n<total?bar+'/'+m.bars:'∞')+'  ·  '+beat
+   
+  }
+  if(n>=0)button.classList.toggle('lit',elapsed-n*interval<Math.min(0.16,interval*0.46))
+  p.frame=requestAnimationFrame(show)
+ }
+ if(m.sound){schedule();p.timer=setInterval(schedule,25)}
+ show()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCount()})
+window.addEventListener('pagehide',stopCount)
+
 function sizeField(){return stageOn?'stageSize':'size'}
 
 function stepFont(delta){
@@ -586,7 +737,7 @@ function stepTrack(d){
  if(!playing)return
  const next=playing.position+d
  if(next<0||next>=playing.tracks.length)return
- playing.position=next;song=db.songs[db.index=playing.tracks[next]]
+ stopCount();playing.position=next;song=db.songs[db.index=playing.tracks[next]]
  render();$('sheet').scrollTop=0
 }
 function addLists(data,map,merge){
@@ -761,6 +912,7 @@ function readChart(input){
   if(!Number.isInteger(n)||n<0||n>max)throw Error('Invalid '+field)
   out[field]=n
  }
+ if(data.tempo)out.tempo={...tempoFor(data),sound:false}
  if(Array.isArray(data.hiddenSections))out.hiddenSections=data.hiddenSections.filter(n=>Number.isInteger(n)&&n>=-1&&n<700)
  if(data.voices&&typeof data.voices==='object'){
   out.voices={}
@@ -796,7 +948,7 @@ function previewChart(input){
  let item
  try{item=readChart(input)}catch(e){alert(e.message);return}
  const sameTitle=s=>s.title.trim().toLowerCase()===item.title.toLowerCase()
- const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
+ const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&JSON.stringify(tempoFor(s))===JSON.stringify(tempoFor(item))&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
  const exists=db.songs.some(sameTitle)
  const key=trans(item.key,item.shift)
  modal('Chart preview','<h2>'+esc(item.title)+'</h2><p>'+esc(item.artist)+'</p><b>Key '+esc(key)+' · '+(item.capo?'Capo '+item.capo+' ('+esc(trans(key,item.capo%12))+')':'Capo off')+' · '+layoutNames[item.layout]+'</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:36vh;overflow:auto;background:#f5f2fc;padding:14px;border-radius:10px;font:16px/1.6 Arial">'+esc(item.raw).replace(/\[([^\]\n]+)\]/g,'<b style="color:#6948c9">[$1]</b>')+'</pre><p>'+(exact>=0?'This chart is already in Settings.':exists?'A song with this title exists. This will add a separate arrangement.':cloud&&db.sync?.enabled?'Saves here and syncs when online.':'Saves to this device. '+(cloud?'Enable sync under Settings to use it elsewhere.':''))+'</p><div class=row><button onclick="popup.close()">Cancel</button><button class="primary push" id=addChart>'+(exact>=0?'Open existing':exists?'Add as copy':'Add to Songs')+'</button></div>')
