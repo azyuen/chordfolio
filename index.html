@@ -163,11 +163,25 @@ summary{cursor:pointer;color:#6744be;padding:12px 0;font-weight:bold}
 @media(max-width:970px){header{gap:5px;padding-inline:8px}header svg{display:none}header button{font-size:13px;padding:6px}}
 @media(max-width:840px){header strong{font-size:15px}header button{font-size:12px;padding:5px}}
 @media(max-width:480px){#choices,#savedShapes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.stage #metronome{position:relative}
+#metronome #countCard{
+ position:absolute;right:0;bottom:calc(100% + 10px);z-index:5;
+ width:clamp(148px,23vmin,190px);height:clamp(126px,19vmin,158px);
+ border:2px solid #d6c5ff;border-radius:19px;box-shadow:0 6px 24px #20153745;
+ background:#30274a;color:white;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:5px;font-variant-numeric:tabular-nums
+}
+#metronome #countCard[hidden]{display:none}
+#countCard small{font-size:14px;letter-spacing:.12em;color:white;font-weight:700}
+#countCard strong{font-size:clamp(68px,11vmin,92px);line-height:1;letter-spacing:-.04em}
+#metronome #countCard.lit{background:#6841c4}
+#metronome #countCard.firstBeat.lit,#metronome #countCard.go{background:#047459;border-color:#aff6d9}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="songsPanel()">☰ Songs</button><button onclick="sets()">Set list</button><button onclick="shapesHome()">Shapes</button><button onclick="settings()">⚙ Settings</button><button id=tempoButton onclick="tempoMenu()" aria-label="Tempo and count-in">Tempo</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
 <nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
 <button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=fit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)">‹ Prev</button><button hidden class=primary id=nextTrack onclick="stepTrack(1)">Next ›</button><small id=syncBadge></small><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button><div id=metronome><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()">⚙</button></div></footer><dialog id=popup></dialog>
+<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)">‹ Prev</button><button hidden class=primary id=nextTrack onclick="stepTrack(1)">Next ›</button><small id=syncBadge></small><small class=push id=statusText></small><button id=exitBtn hidden onclick="stage()">Exit stage</button><div id=metronome><button hidden id=countCard aria-label="Stop count-in" onclick="stopCount()"><small id=countBar></small><strong id=countBeat></strong></button><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()">⚙</button></div></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sample={index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -548,6 +562,7 @@ function stopCount(){
  pulse=null
  clearInterval(p.timer);cancelAnimationFrame(p.frame)
  for(const node of p.nodes){try{node.stop()}catch{}}
+ $('countCard').hidden=true
  $('countIn').className=''
  tempoLabels()
 }
@@ -569,6 +584,11 @@ function startCount(continuous=false){
  const button=$('countIn')
  button.setAttribute('aria-label','Stop counting')
  button.textContent='Ready'
+ const card=$('countCard')
+ card.className=''
+ $('countBar').textContent=m.bpm+' BPM'
+ $('countBeat').textContent='•••'
+ card.hidden=false
  if(m.sound){
   try{
    audioCtx ||= new (window.AudioContext||window.webkitAudioContext)()
@@ -594,11 +614,21 @@ function startCount(continuous=false){
    p.index=n
    const beat=n%m.beats+1,bar=Math.floor(n/m.beats)+1
    const go=n===total
+   card.hidden=n>total
+   if(!card.hidden){
+    card.className=go?'go':beat===1?'firstBeat':''
+    $('countBar').textContent=go?m.bpm+' BPM':'BAR '+bar+' OF '+m.bars
+    $('countBeat').textContent=go?'GO':beat
+   }
    button.className='counting'+(beat===1?' firstBeat':'')
    button.textContent=go?'GO':(n<total?bar+'/'+m.bars:'∞')+'  ·  '+beat
    
   }
-  if(n>=0)button.classList.toggle('lit',elapsed-n*interval<Math.min(0.16,interval*0.46))
+  if(n>=0){
+   const lit=elapsed-n*interval<Math.min(0.16,interval*0.46)
+   button.classList.toggle('lit',lit)
+   if(!card.hidden)card.classList.toggle('lit',lit)
+  }
   p.frame=requestAnimationFrame(show)
  }
  if(m.sound){schedule();p.timer=setInterval(schedule,25)}
