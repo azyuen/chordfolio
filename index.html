@@ -3,22 +3,22 @@
 <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png">
 <title>Chordfolio</title>
 <style>html{-webkit-text-size-adjust:100%}
-*{box-sizing:border-box}body{margin:0;background:#f2f1f7;color:#262335;font:15px Arial,sans-serif}header,nav,footer,.row,h3{display:flex;align-items:center;gap:10px}header{background:#28233f;color:white;height:60px;padding:0 3vw}strong{font-size:21px;letter-spacing:-.7px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #dcd9e7;border-radius:9px;background:white;padding:10px;cursor:pointer}button,select{font:bold 14px Arial;min-height:38px}button:hover,select:hover{filter:brightness(.94)}header button{background:#403a57;border-color:#544e69}.push{margin-left:auto}.primary{background:#6948c9;color:white;border:none}header .primary{background:#d5c6ff;color:#30234f}nav,main,footer{max-width:1320px;margin:auto}nav{height:88px;padding:0 3vw}h1{font-size:clamp(21px,2.6vw,34px);letter-spacing:-1px;margin:0 0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small,footer{color:#726f80}nav>div:first-child{min-width:0}.group{display:flex;align-items:center;background:white;border:1px solid #dad7e5;border-radius:10px;white-space:nowrap}.group{background:transparent;border:0;gap:4px}
-.group button{appearance:none;-webkit-appearance:none;border:1px solid #dad7e5;border-radius:9px;background:white;height:42px;width:42px;padding:0;font-size:19px;line-height:1;display:grid;place-items:center}.group b{min-width:45px;text-align:center;font-size:14px}main{width:94%;background:white;border:1px solid #dedbe8;border-radius:16px;box-shadow:0 4px 16px #30205207;display:flex;overflow:auto;padding:20px 0}article{flex:1;min-width:0;padding:0 3vw}article+article{border-left:1px solid #dfdce9}section+section{margin-top:1em}h3{margin:0 0 .35em;font:bold 12px Arial;text-transform:uppercase;letter-spacing:1.5px;color:#605972}h3:before{content:'';height:15px;width:4px;background:#9877ec;border-radius:5px}h3:after{content:'';height:1px;flex:1;background:#e6e4ed}h3 button,.cue{order:2;min-height:26px;font-size:12px;background:#fff0db;color:#955416;border:0;padding:5px 10px;border-radius:6px}h3 button.empty{background:#f4f2f9;color:#74678c}section:nth-child(even) h3 button:not(.empty):not(.fold){background:#dff4ee;color:#226e60}.line{line-height:1.24;margin-bottom:.35em;white-space:pre-wrap;overflow-wrap:anywhere}.part{display:inline-block;vertical-align:bottom;max-width:100%}.lyricSlot{display:block;min-height:1.24em}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px Arial,sans-serif}header,nav,footer,.row,h3{display:flex;align-items:center;gap:10px}header{background:var(--bar);color:white;height:60px;padding:0 3vw}strong{font-size:21px;letter-spacing:-.7px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:white;padding:10px;cursor:pointer}button,select{font:bold 14px Arial;min-height:38px}button:hover,select:hover{filter:brightness(.94)}header button{background:#403a57;border-color:#544e69}.push{margin-left:auto}.primary{background:var(--accent);color:white;border:none}header .primary{background:var(--light);color:var(--ink)}nav,main,footer{max-width:1320px;margin:auto}nav{height:88px;padding:0 3vw}h1{font-size:clamp(21px,2.6vw,34px);letter-spacing:-1px;margin:0 0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small,footer{color:var(--muted)}nav>div:first-child{min-width:0}.group{display:flex;align-items:center;background:white;border:1px solid var(--line);border-radius:10px;white-space:nowrap}.group{background:transparent;border:0;gap:4px}
+.group button{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:9px;background:white;height:42px;width:42px;padding:0;font-size:19px;line-height:1;display:grid;place-items:center}.group b{min-width:45px;text-align:center;font-size:14px}main{width:94%;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #30205207;display:flex;overflow:auto;padding:20px 0}article{flex:1;min-width:0;padding:0 3vw}article+article{border-left:1px solid var(--line)}section+section{margin-top:1em}h3{margin:0 0 .35em;font:bold 12px Arial;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}h3:before{content:'';height:15px;width:4px;background:var(--mark);border-radius:5px}h3:after{content:'';height:1px;flex:1;background:var(--line)}h3 button,.cue{order:2;min-height:26px;font-size:12px;background:#fff0db;color:#955416;border:0;padding:5px 10px;border-radius:6px}h3 button.empty{background:var(--soft);color:var(--muted)}section:nth-child(even) h3 button:not(.empty):not(.fold){background:#dff4ee;color:#226e60}.line{line-height:1.24;margin-bottom:.35em;white-space:pre-wrap;overflow-wrap:anywhere}.part{display:inline-block;vertical-align:bottom;max-width:100%}.lyricSlot{display:block;min-height:1.24em}
 .line[data-instrumental] .part{vertical-align:top}
 .line[data-instrumental] .lyricSlot{min-height:0;height:0;overflow:hidden}
-.ch{display:block;position:relative;min-height:0;color:#7045ce;background:none;border:none;padding:0 .45em 0 0;font:bold .94em/1.2 Arial}.ch:after{content:'';position:absolute;inset:-4px}.ch:hover,.chosen{background:#efeaff}footer{height:42px;padding:0 3vw;font-size:13px}dialog{width:min(540px,95vw);border:none;border-radius:18px;color:inherit;padding:24px;box-shadow:0 12px 70px #21183933}dialog::backdrop{background:#19142b77}h2{margin:0;font-size:21px}.row{margin-bottom:14px;flex-wrap:wrap}textarea,input{width:100%;margin:5px 0 12px;cursor:text}textarea{height:36vh;font:15px/1.5 monospace}p{line-height:1.5;color:#625b73}.stage header,.stage nav{display:none}.stage main{width:100%;border-radius:0;max-width:none}footer button{min-height:30px;padding:5px 10px}svg{vertical-align:middle} @media(max-width:850px){nav,header{gap:5px}button,select{padding:8px}article{padding:0 2vw}}@media(max-width:680px){nav{flex-wrap:wrap;height:auto;padding:10px}nav>div:first-child{width:100%}strong{font-size:17px}header svg,footer span{display:none}header button,nav button,select{font-size:12px;padding:6px}main{padding:10px 0}}
+.ch{display:block;position:relative;min-height:0;color:var(--accent);background:none;border:none;padding:0 .45em 0 0;font:bold .94em/1.2 Arial}.ch:after{content:'';position:absolute;inset:-4px}.ch:hover,.chosen{background:var(--soft)}footer{height:42px;padding:0 3vw;font-size:13px}dialog{width:min(540px,95vw);border:none;border-radius:18px;color:inherit;padding:24px;box-shadow:0 12px 70px #21183933}dialog::backdrop{background:#19142b77}h2{margin:0;font-size:21px}.row{margin-bottom:14px;flex-wrap:wrap}textarea,input{width:100%;margin:5px 0 12px;cursor:text}textarea{height:36vh;font:15px/1.5 monospace}p{line-height:1.5;color:var(--muted)}.stage header,.stage nav{display:none}.stage main{width:100%;border-radius:0;max-width:none}footer button{min-height:30px;padding:5px 10px}svg{vertical-align:middle} @media(max-width:850px){nav,header{gap:5px}button,select{padding:8px}article{padding:0 2vw}}@media(max-width:680px){nav{flex-wrap:wrap;height:auto;padding:10px}nav>div:first-child{width:100%}strong{font-size:17px}header svg,footer span{display:none}header button,nav button,select{font-size:12px;padding:6px}main{padding:10px 0}}
 nav>.group,nav>button,nav>select{height:42px;min-height:42px;white-space:nowrap}
 nav>select{-webkit-appearance:none;appearance:none;padding-right:28px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23605972' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center}
 nav>div:first-child{overflow:hidden}#artist{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 h3 .fold{order:0;background:transparent;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;padding:6px 4px;min-height:32px;text-align:left}
-.fold[aria-expanded=false]{color:#7154b4;background:#f2eeff}
-#capo.active,#stageCapo{color:#6033bc;background:#eee8ff;border-color:#cbbbef}
+.fold[aria-expanded=false]{color:var(--accent);background:var(--soft)}
+#capo.active,#stageCapo{color:var(--accent);background:var(--soft);border-color:var(--light)}
 #stageCapo{padding:6px 10px;border-radius:6px}.stage footer span{display:none}
 .divider{position:relative;flex:0 0 0;z-index:1}
-.grip{position:absolute;top:0;bottom:0;left:-22px;width:44px;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;background:linear-gradient(#d5cee7,#d5cee7) center/2px 100% no-repeat}
-.grip:after{content:"";width:16px;height:52px;border-radius:12px;border:1px solid #cfc3f3;background:radial-gradient(circle,#7658bd 1.6px,transparent 2px) center/6px 7px repeat-y,#f1ecff}
-.grip:focus-visible:after,.grip.dragging:after{box-shadow:0 0 0 3px #bda9ff}
+.grip{position:absolute;top:0;bottom:0;left:-22px;width:44px;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;background:linear-gradient(var(--line),var(--line)) center/2px 100% no-repeat}
+.grip:after{content:"";width:16px;height:52px;border-radius:12px;border:1px solid var(--light);background:radial-gradient(circle,var(--accent) 1.6px,transparent 2px) center/6px 7px repeat-y,var(--soft)}
+.grip:focus-visible:after,.grip.dragging:after{box-shadow:0 0 0 3px var(--light)}
 .stage main.split article{padding-inline:max(23px,3vw)}
 .stage main.split article{flex:0 0 var(--width)}
 main.three article{padding-inline:1.6vw}
@@ -27,15 +27,15 @@ main.three h3{gap:5px;flex-wrap:wrap;letter-spacing:1px}
 main.three h3 button{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:850px){nav>select{max-width:148px}nav>button{padding-inline:7px}}
 @media(max-width:680px){.group button{width:34px}.group{gap:1px}.stage footer{gap:4px;padding:0 5px}}
-#updateApp{background:#6948c9;color:white;border:0}
+#updateApp{background:var(--accent);color:white;border:0}
 #updateApp:not([hidden])~span,.stage #updateApp{display:none}
-#updateStatus{font-size:13px;color:#625b73}
-.stage #syncBadge,#syncBadge:not(:empty)~span{display:none}#syncBadge{color:#6745af}footer:has(#syncBadge:not(:empty)) span{display:none}
+#updateStatus{font-size:13px;color:var(--muted)}
+.stage #syncBadge,#syncBadge:not(:empty)~span{display:none}#syncBadge{color:var(--accent)}footer:has(#syncBadge:not(:empty)) span{display:none}
 .fontControls .sizeReadout{width:68px;font-size:14px}
 .fontControls button{touch-action:manipulation}
 footer .fontControls,#stageTitle,#stageKey{display:none}
-.stage footer{max-width:none;white-space:nowrap;gap:8px;padding:0 1.6vw;background:#efedf5}
-.stage #stageTitle,.stage #stageKey{display:block;color:#312a48;font-size:14px}
+.stage footer{max-width:none;white-space:nowrap;gap:8px;padding:0 1.6vw;background:var(--page)}
+.stage #stageTitle,.stage #stageKey{display:block;color:var(--ink);font-size:14px}
 .stage #stageTitle{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;font-size:16px}
 .stage footer .fontControls{display:flex;gap:3px}
 .stage footer .fontControls button{min-height:36px;height:36px;width:36px;padding:0}
@@ -66,40 +66,40 @@ dialog.drawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(435px,96vw);max
 .drawer .row{flex-wrap:nowrap;gap:7px}
 .drawer select{min-width:0}
 #setChoice{flex:1}
-.tools input{font-size:16px;background:#f6f4fa}
+.tools input{font-size:16px;background:var(--page)}
 .scroll{min-height:0;overflow:auto;flex:1;overscroll-behavior:contain}
 .entry,.pick,.bar{display:flex;align-items:center;gap:7px}
-.entry{border-top:1px solid #eeeaf5;padding:5px 0}
+.entry{border-top:1px solid var(--soft);padding:5px 0}
 .pick,.details{flex:1;min-width:0;text-align:left}
-.pick{background:#faf9fd;border:0;padding:12px}
-.pick.current{background:#eee7ff;color:#5737ae}
+.pick{background:var(--page);border:0;padding:12px}
+.pick.current{background:var(--soft);color:var(--accent)}
 .details b,.details small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .details b{font-size:16px}.details small{margin-top:4px;font-weight:400;font-size:13px}
-.more{border:none;color:#6a5e85}
-.bar{border-top:1px solid #dedbe8;padding-top:14px;justify-content:space-between}
+.more{border:none;color:var(--muted)}
+.bar{border-top:1px solid var(--line);padding-top:14px;justify-content:space-between}
 .drawer .entry button{min-width:38px}
 @media(max-width:840px){header{gap:5px;padding:0 10px}header button{padding:7px}.stage footer .fontControls button{width:33px}}
 @media(max-width:680px){header{height:auto;flex-wrap:wrap;padding:6px}header strong{display:none}header .push{margin-left:0}header button{flex:auto;padding:5px}.stage footer{flex-wrap:wrap;height:auto;min-height:42px}.stage #stageTitle{min-width:75px}}
 
-.drawer select{appearance:none;-webkit-appearance:none;height:46px;min-height:46px;border:1px solid #d4cfe2;border-radius:10px;padding:0 29px 0 12px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23604893' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;text-overflow:ellipsis;font-size:14px}
-.drawer #setChoice{background-color:#f5f1ff;border-color:#d4c6f6;color:#493286;font-size:16px}
+.drawer select{appearance:none;-webkit-appearance:none;height:46px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 29px 0 12px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23604893' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;text-overflow:ellipsis;font-size:14px}
+.drawer #setChoice{background-color:var(--soft);border-color:var(--light);color:var(--accent);font-size:16px}
 .drawer button{min-height:44px;touch-action:manipulation}
 .drawer>.row,.drawer>.bar,.tools{flex-shrink:0}
 .drawer .bar{gap:12px}
 .drawer .bar button{white-space:nowrap}
 .drawer #runningOrder .entry,.queue .entry{padding:10px 0}
-.number{display:grid;place-items:center;flex:none;width:27px;height:27px;background:#eae3ff;color:#5836ab;border-radius:8px;font-size:13px}
+.number{display:grid;place-items:center;flex:none;width:27px;height:27px;background:var(--soft);color:var(--accent);border-radius:8px;font-size:13px}
 dialog.drawer.builder{width:min(900px,100vw);padding:20px}
 .panelBody,.catalog,.queue{display:flex;min-height:0;min-width:0;flex:1 1 auto}
 .panelBody{flex-direction:row;overflow:hidden;height:0}
 .catalog,.queue{flex-direction:column;flex:1 1 0%}
-.queue{margin-left:16px;padding:16px;flex:0 0 41%;background:#f6f4fb;border-radius:14px}
-.queue>small{font-size:11px;letter-spacing:1.4px;font-weight:bold;color:#7356bc}
+.queue{margin-left:16px;padding:16px;flex:0 0 41%;background:var(--page);border-radius:14px}
+.queue>small{font-size:11px;letter-spacing:1.4px;font-weight:bold;color:var(--accent)}
 .queue h2{margin:6px 0 14px;font-size:18px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex-shrink:0}
-.queue .entry{border-color:#e2ddec}
-.queue button{color:#725c95}
-#addedNote{font-size:14px;color:#593a9d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.builder .pick>b{font-size:13px;white-space:nowrap;color:#6744c9}
+.queue .entry{border-color:var(--line)}
+.queue button{color:var(--muted)}
+#addedNote{font-size:14px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.builder .pick>b{font-size:13px;white-space:nowrap;color:var(--accent)}
 .drawer .scroll{flex:1 1 auto;height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .drawer .bar{padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:660px){.builder .panelBody{flex-direction:column}.queue{margin:6px 0 0;padding:8px;flex:0 0 30%}.queue>small{display:none}.queue h2{font-size:14px;margin:0 0 4px}dialog.drawer.builder{padding:12px}.drawer select{font-size:13px}.drawer .tools .row{margin-bottom:5px}}
@@ -115,27 +115,27 @@ dialog,dialog::backdrop,.drawer .scroll{overscroll-behavior:contain}
 #runningOrder,#queueRows{position:relative;overflow-anchor:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #runningOrder .entry,#queueRows .entry{position:relative;min-height:66px}
 .dragHandle{touch-action:none;cursor:grab;width:44px;height:44px;border-radius:10px;display:flex;justify-content:center;gap:4px}
-.dragHandle:before{content:'';width:9px;height:18px;background:radial-gradient(circle,#896ac9 1.3px,transparent 1.6px) 0 0/4.5px 6px}
-.entry.moving{background:#eee7ff;z-index:3;border-radius:10px;box-shadow:0 5px 14px #30254233}
-.entry.moving .dragHandle{cursor:grabbing;background:#6948c9;color:white}
+.dragHandle:before{content:'';width:9px;height:18px;background:radial-gradient(circle,var(--mark) 1.3px,transparent 1.6px) 0 0/4.5px 6px}
+.entry.moving{background:var(--soft);z-index:3;border-radius:10px;box-shadow:0 5px 14px #30254233}
+.entry.moving .dragHandle{cursor:grabbing;background:var(--accent);color:white}
 @media(max-width:420px){#runningOrder .entry{gap:3px}#runningOrder .entry button{min-width:32px;padding:6px}}
 
 #metronome{display:none}
 .stage #metronome{display:flex;gap:2px}
-#metronome button{height:38px;min-height:38px;padding:0;border-color:#cfc4e8;color:#573799;background:#f9f6ff;touch-action:manipulation}
+#metronome button{height:38px;min-height:38px;padding:0;border-color:var(--line);color:var(--accent);background:var(--page);touch-action:manipulation}
 #metronome #countIn{width:109px;font-size:14px;font-variant-numeric:tabular-nums;border-radius:9px 3px 3px 9px}
 #metronome #beatOptions{width:38px;font-size:19px;border-radius:3px 9px 9px 3px}
-#metronome #countIn.counting{font-size:21px;background:#322b4b;color:#fff;white-space:pre}
-#metronome #countIn.lit{background:#7548d0}
+#metronome #countIn.counting{font-size:21px;background:var(--bar);color:#fff;white-space:pre}
+#metronome #countIn.lit{background:var(--accent)}
 #metronome #countIn.firstBeat.lit{background:#05795e}
 .tempoBox>label{display:block;padding:8px 0;font-weight:bold}
 .tempoBox>label[hidden]{display:none}
-.tempoBox input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:0 8px 0 0;accent-color:#6948c9}
+.tempoBox input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:0 8px 0 0;accent-color:var(--accent)}
 .tempoBox .row label{flex:1;min-width:120px}
 .tempoBox select{width:100%;margin-top:6px}
 .tempoBox button,.tempoBox select{min-height:44px;min-width:44px;touch-action:manipulation}
 #popup #bpm{width:85px;text-align:center;margin:0;font-size:21px;font-weight:bold}
-#tempoTitle{color:#6840bb;overflow-wrap:anywhere}
+#tempoTitle{color:var(--accent);overflow-wrap:anywhere}
 @media(max-width:920px){header{gap:5px;padding-inline:10px}header button{padding:7px;font-size:13px}header svg{display:none}.stage footer{gap:4px;padding:0 6px}.stage footer button{padding-inline:6px}.stage footer #stageTitle{font-size:14px}.stage footer #stageCapo{padding:5px}}
 @media(max-width:810px){header strong{font-size:17px}header button{padding-inline:5px}.stage footer .fontControls .sizeReadout{width:53px;font-size:12px}
 .stage footer #stageCapo,.stage footer #stageKey,.stage footer #exitBtn,.stage footer #prevTrack,.stage footer #nextTrack{font-size:12px}
@@ -147,16 +147,16 @@ dialog,dialog::backdrop,.drawer .scroll{overscroll-behavior:contain}
 #choices,#savedShapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
 #choices button,#savedShapes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow-wrap:anywhere;padding:7px}
 #choices svg,#savedShapes svg{width:100%;max-width:132px}
-.picked{border-color:#7952ce;background:#f2edff;color:#523199;box-shadow:inset 0 0 0 1px #7952ce}
-summary{cursor:pointer;color:#6744be;padding:12px 0;font-weight:bold}
+.picked{border-color:var(--accent);background:var(--soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+summary{cursor:pointer;color:var(--accent);padding:12px 0;font-weight:bold}
 #board{display:grid;grid-template-columns:26px repeat(6,1fr);margin-bottom:10px}
-#board i{align-self:center;color:#736885;font:13px Arial}
+#board i{align-self:center;color:var(--muted);font:13px Arial}
 #board button{border:none;min-width:0;padding:0;border-radius:0;height:clamp(39px,6.2vh,52px);touch-action:manipulation}
-#board .nut{background:#efebfc;color:#513885;border-bottom:3px solid #554777}
-#board .wire{background:linear-gradient(#8a819d,#8a819d) center/1.6px 100% no-repeat,#faf8f4;border-bottom:1px solid #c5bed1}
-#board .pressed{color:white;background:radial-gradient(circle,#6842c4 15px,transparent 16px),linear-gradient(#8a819d,#8a819d) center/1.6px 100% no-repeat,#faf8f4}
+#board .nut{background:var(--soft);color:var(--accent);border-bottom:3px solid var(--ink)}
+#board .wire{background:linear-gradient(#8a819d,#8a819d) center/1.6px 100% no-repeat,#faf8f4;border-bottom:1px solid var(--line)}
+#board .pressed{color:white;background:radial-gradient(circle,var(--accent) 15px,transparent 16px),linear-gradient(#8a819d,#8a819d) center/1.6px 100% no-repeat,#faf8f4}
 #reading{font:bold 16px monospace;margin:14px 0}
-#matchesList{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;color:#665e75}
+#matchesList{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;color:var(--muted)}
 #popup #shapeName{flex:1;min-width:105px;margin:0}
 #shapeStatus{color:#226e60}
 .stage .ch{pointer-events:none;opacity:1;-webkit-text-fill-color:currentColor}
@@ -168,43 +168,43 @@ summary{cursor:pointer;color:#6744be;padding:12px 0;font-weight:bold}
 #metronome #countCard{
  position:absolute;right:0;bottom:calc(100% + 10px);z-index:5;
  width:clamp(148px,23vmin,190px);height:clamp(126px,19vmin,158px);
- border:2px solid #d6c5ff;border-radius:19px;box-shadow:0 6px 24px #20153745;
- background:#30274a;color:white;display:flex;flex-direction:column;align-items:center;
+ border:2px solid var(--light);border-radius:19px;box-shadow:0 6px 24px #20153745;
+ background:var(--bar);color:white;display:flex;flex-direction:column;align-items:center;
  justify-content:center;gap:5px;font-variant-numeric:tabular-nums
 }
 #metronome #countCard[hidden]{display:none}
 #countCard small{font-size:14px;letter-spacing:.12em;color:white;font-weight:700}
 #countCard strong{font-size:clamp(68px,11vmin,92px);line-height:1;letter-spacing:-.04em}
-#metronome #countCard.lit{background:#6841c4}
+#metronome #countCard.lit{background:var(--accent)}
 #metronome #countCard.firstBeat.lit,#metronome #countCard.go{background:#047459;border-color:#aff6d9}
 
 .stageInfo,#trackGroup[hidden]{display:none}
 .stage footer{height:46px;padding:0 10px;gap:9px;flex-wrap:nowrap}
 .stage .stageInfo{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .stage footer .stageInfo #stageTitle{flex:0 1 auto;margin:0;min-width:0}
-.stage footer #stageKey{border-left:1px solid #cfcadb;padding-left:10px}
-.stage footer #stageCapo{background:transparent;padding:0;color:#6344a3}
+.stage footer #stageKey{border-left:1px solid var(--line);padding-left:10px}
+.stage footer #stageCapo{background:transparent;padding:0;color:var(--accent)}
 .stage footer .segments,.stage footer #metronome,.stage footer #exitBtn{
- display:flex;align-items:center;gap:0;background:white;border:1px solid #cec9df;border-radius:10px;
- color:#41365e;height:40px;box-sizing:border-box;flex:none
+ display:flex;align-items:center;gap:0;background:white;border:1px solid var(--line);border-radius:10px;
+ color:var(--ink);height:40px;box-sizing:border-box;flex:none
 }
 .stage footer .segments button:not(#countCard),.stage footer #exitBtn{
  display:flex;align-items:center;justify-content:center;gap:5px;font:600 14px Arial;
- height:38px;min-height:38px;padding:0 9px;color:#41365e;touch-action:manipulation
+ height:38px;min-height:38px;padding:0 9px;color:var(--ink);touch-action:manipulation
 }
 .stage footer .segments button:not(#countCard){background:transparent;border:0;border-radius:0;min-width:38px;padding:0 6px}
-.stage footer .segments button:not(#countCard)+button{border-left:1px solid #dfdbea}
+.stage footer .segments button:not(#countCard)+button{border-left:1px solid var(--line)}
 .stage footer .segments #stageFit{width:62px}
-.stage footer #metronome #countIn:not(.counting){width:107px;color:#5936aa}
-.stage footer #metronome #countIn.counting{font-size:18px;color:white;border-radius:9px 0 0 9px;background:#322b4b}
-.stage footer #metronome #countIn.counting.lit{background:#7548d0}
+.stage footer #metronome #countIn:not(.counting){width:107px;color:var(--accent)}
+.stage footer #metronome #countIn.counting{font-size:18px;color:white;border-radius:9px 0 0 9px;background:var(--bar)}
+.stage footer #metronome #countIn.counting.lit{background:var(--accent)}
 .stage footer #metronome #countIn.counting.firstBeat.lit{background:#05795e}
 .stage footer #exitBtn{height:40px;gap:6px}
 .stage footer svg{flex:none}
-.stage footer .segments button:active:not(#countCard){background:#eee8ff}
+.stage footer .segments button:active:not(#countCard){background:var(--soft)}
 .stage footer .segments button:disabled{opacity:.4}
 #popup .keepCue{display:flex;gap:9px;align-items:center;padding:14px 0;cursor:pointer}
-#popup #keepCue{width:21px;height:21px;margin:0;accent-color:#6841c4}
+#popup #keepCue{width:21px;height:21px;margin:0;accent-color:var(--accent)}
 h3 .pinnedCue{max-width:58%;white-space:normal;overflow-wrap:anywhere}
 .stage .cueSummary h3{letter-spacing:.07em;gap:7px;overflow-wrap:anywhere}
 .stage .cueSummary h3:after{display:none}
@@ -229,11 +229,100 @@ h3 .pinnedCue{max-width:58%;white-space:normal;overflow-wrap:anywhere}
  .stage footer #exitBtn{padding:0 5px}
  .stage footer #metronome #countIn:not(.counting){width:92px;font-size:12px}
 }
+:root,[data-palette="Violet"]{--bar:#28233f;--page:#f2f1f7;--ink:#302a46;--line:#dcd8e9;--light:#d5c6ff;--soft:#f0ebff;--accent:#6842c4;--mark:#9877ec;--muted:#676079}
+[data-palette="Ocean"]{--bar:#142e4b;--page:#eff5fb;--ink:#193351;--line:#d0dfee;--light:#b9ddff;--soft:#e3f1ff;--accent:#175cb4;--mark:#5499eb;--muted:#52677c}
+[data-palette="Forest"]{--bar:#123a35;--page:#eff6f3;--ink:#173b36;--line:#cedfd9;--light:#adebd5;--soft:#e0f5ec;--accent:#08705d;--mark:#36aa8e;--muted:#506c65}
+[data-palette="Berry"]{--bar:#49203a;--page:#faf2f6;--ink:#452339;--line:#e9d6e1;--light:#ffc4de;--soft:#fce6f0;--accent:#a52561;--mark:#da689e;--muted:#79596a}
+[data-palette="Slate"]{--bar:#202a35;--page:#f1f4f6;--ink:#202c39;--line:#d3dce3;--light:#d6e2ed;--soft:#e6edf4;--accent:#405975;--mark:#7293b5;--muted:#556679}
+body:not(.stage) header,body:not(.stage) nav{display:flex;align-items:center;height:62px;padding:0 3vw;gap:8px;flex-wrap:nowrap}
+header strong{display:block;font-size:21px}
+header svg,nav svg{display:block;flex:none}
+header .libraryTools{display:flex;gap:5px;margin-left:auto}
+header button,nav button,nav .layoutPick,nav .group b{display:flex;align-items:center;justify-content:center;gap:6px;font:bold 14px Arial;white-space:nowrap;touch-action:manipulation}
+header button{height:40px;background:#ffffff16;border:1px solid #ffffff35;padding:0 12px}
+header .primary{margin-left:6px;border:1px solid transparent}
+body:not(.stage) nav{height:82px;color:var(--ink)}
+nav .songName{flex:1;min-width:0;overflow:hidden}
+nav h1{font-size:clamp(20px,2.25vw,30px);margin-bottom:3px}
+nav #artist{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav>.group,nav>button,nav .layoutPick{height:42px;min-height:42px;flex:none;padding:0 10px}
+nav .group{gap:0;padding:0;background:white;border:1px solid var(--line);border-radius:9px}
+nav .group button:not(.sizeReadout),nav .group .sizeReadout,nav .group b{width:38px;height:40px;min-height:40px;border:0;padding:0;background:transparent}
+nav .group .sizeReadout,nav .group b{width:auto;min-width:60px;padding:0 6px;border-radius:0;border-inline:1px solid var(--line);font-size:13px}
+nav .group button:active{background:var(--soft)}
+nav .layoutPick{position:relative;border:1px solid var(--line);border-radius:9px;background:white;cursor:pointer;gap:5px}
+nav .layoutPick svg:last-of-type{width:14px}
+nav .layoutPick:focus-within{outline:2px solid var(--accent)}
+#layout{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+nav #enterStage{padding:0 14px}
+.paletteHeading{display:flex;align-items:center;justify-content:space-between;font-weight:bold}
+.paletteHeading small{font-weight:normal}
+.paletteMenu{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 18px}
+.paletteChoice{flex:1;min-width:66px;font-size:13px;padding:7px;color:var(--ink);background:var(--page)}
+.paletteChoice i{display:block;height:23px;border-radius:5px;margin-bottom:6px;background:linear-gradient(110deg,var(--bar) 40%,var(--accent) 40% 73%,var(--light) 73%)}
+.paletteChoice[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);background:var(--soft)}
+@media(max-width:1130px){
+ body:not(.stage) nav{gap:6px;padding:0 3vw}
+ nav>button,nav .layoutPick,nav #enterStage{font-size:13px;padding:0 7px;gap:4px}
+ nav #editSong{padding:0 8px}
+}
+@media(max-width:960px){
+ body:not(.stage) header{padding:0 2vw;gap:6px;height:56px}
+ header button{padding:0 8px;font-size:13px}
+ header strong{font-size:18px}
+ header .settingsBtn span{display:none}
+ header .settingsBtn{width:40px}
+ body:not(.stage) nav{display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"title title title title title" "key capo layout font font";height:auto;gap:7px;padding:9px 2vw}
+ nav .songName{grid-area:title;width:auto!important;margin-right:300px}
+ nav #editSong{grid-area:title;justify-self:end;margin-right:211px;width:auto;padding:0 10px}
+ nav #editSong span{display:inline}
+ nav #tempoButton{grid-area:title;justify-self:end;margin-right:95px;width:109px}
+ nav #enterStage{grid-area:title;justify-self:end;width:88px}
+ nav .keyGroup{grid-area:key}
+ nav #capo{grid-area:capo;min-width:106px}
+ nav .layoutPick{grid-area:layout}
+ nav .fontControls{grid-area:font}
+ nav .group button:not(.sizeReadout){width:45px}
+ nav .group b,nav .group .sizeReadout{min-width:76px}
+}
+@media(max-width:740px){
+ body:not(.stage) header,body:not(.stage) nav{display:flex;flex-wrap:wrap;height:auto;gap:5px;padding:6px}
+ header strong,header>svg{display:none}
+ header .libraryTools{margin:0;flex:auto}
+ header button{padding:0 6px;margin:0}
+ header .primary{margin:0}
+ nav .songName{flex:1 0 100%;margin:0}
+ nav #editSong,nav #tempoButton{margin:0}
+ nav #enterStage{margin-left:auto}
+ nav #capo{min-width:0}
+ nav .group button:not(.sizeReadout){width:35px}
+ nav .group b,nav .group .sizeReadout{min-width:54px}
+ nav .layoutPick{flex:auto}
+}
+@media(max-width:490px){
+ header .libraryTools button svg,header .primary svg{display:none}
+ header button{font-size:12px;padding:0 4px}
+ header .settingsBtn{width:35px}
+ nav .keyGroup,nav .fontControls,nav #capo{flex:auto;justify-content:space-between}
+}
 </style>
-<header><svg width="33" height="36" viewBox="0 0 33 36" stroke="#c6afff" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong><button class=push onclick="songsPanel()">☰ Songs</button><button onclick="sets()">Set list</button><button onclick="shapesHome()">Shapes</button><button onclick="settings()">⚙ Settings</button><button id=tempoButton onclick="tempoMenu()" aria-label="Tempo and count-in">Tempo</button><button onclick="edit()">✎　Edit</button><button class=primary onclick="edit(true)">＋ New song</button></header>
-<nav><div><h1 id=titleText></h1><small id=artist></small></div><div class="group push"><button aria-label="Transpose down" onclick="shiftKey(-1)">−</button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)">+</button></div>
-<button id=capo onclick="capoMenu()">Capo off</button><select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>◫　Verse split</option><option>◫　Two columns</option><option>▤　Single column</option><option>▥　Three columns</option></select><div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)">−</button><button class=sizeReadout id=fit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)">+</button></div><button class=primary onclick="stage()">⛶　Stage</button></nav>
-<main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><div class=stageInfo><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><small id=syncBadge></small><small class=push id=statusText></small><div id=trackGroup class=segments role=group aria-label="Set list" hidden><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button hidden id=nextTrack aria-label="Next song" onclick="stepTrack(1)">Next<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="group fontControls segments" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div><div id=metronome class=segments role=group aria-label="Count-in"><button hidden id=countCard aria-label="Stop count-in" onclick="stopCount()"><small id=countBar></small><strong id=countBeat></strong></button><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M12 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></div><button id=exitBtn hidden onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>Exit stage</button></footer><dialog id=popup></dialog>
+<header><svg width="33" height="36" viewBox="0 0 33 36" stroke="var(--light)" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong>
+<div class=libraryTools>
+<button onclick="songsPanel()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h7M4 15h4M18 16V5l4 2M18 16a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg>Songs</button>
+<button onclick="sets()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg>Set lists</button>
+<button onclick="shapesHome()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM9 4v16M15 4v16M4 9h16M4 15h16M9 12h.1M15 6h.1"/></svg>Shapes</button>
+</div>
+<button class=primary onclick="edit(true)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>New song</button>
+<button class=settingsBtn onclick="settings()" aria-label="Settings"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l.7 2.6 2 .9 2.4-1.1 2 3.4-2 1.8v2.8l2 1.8-2 3.4-2.4-1.1-2 .9L14 21h-4l-.7-2.6-2-.9-2.4 1.1-2-3.4 2-1.8v-2.8l-2-1.8 2-3.4 2.4 1.1 2-.9zM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 0 1 6.6 0"/></svg><span>Settings</span></button></header>
+<nav aria-label="Song controls"><div class=songName><h1 id=titleText></h1><small id=artist></small></div>
+<button id=editSong onclick="edit()" aria-label="Edit song" title="Edit song"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4"/></svg><span>Edit</span></button>
+<div class="group keyGroup" role=group aria-label="Transpose"><button aria-label="Transpose down" onclick="shiftKey(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<button id=capo onclick="capoMenu()">Capo off</button>
+<button id=tempoButton onclick="tempoMenu()" aria-label="Tempo and count-in"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 4h4l6 16zM11 16l8-12M15 7l4 2"/></svg><span id=tempoLabel></span></button>
+<label class=layoutPick><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM12 4v16"/></svg><span id=layoutName></span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+<select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>Verse split</option><option>2 columns</option><option>1 column</option><option>3 columns</option></select></label>
+<div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=fit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<button class=primary id=enterStage onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>Stage</button></nav><main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><div class=stageInfo><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><small id=syncBadge></small><small class=push id=statusText></small><div id=trackGroup class=segments role=group aria-label="Set list" hidden><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button hidden id=nextTrack aria-label="Next song" onclick="stepTrack(1)">Next<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="group fontControls segments" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div><div id=metronome class=segments role=group aria-label="Count-in"><button hidden id=countCard aria-label="Stop count-in" onclick="stopCount()"><small id=countBar></small><strong id=countBeat></strong></button><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M12 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></div><button id=exitBtn hidden onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>Exit stage</button></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sample={index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -296,7 +385,8 @@ $('stageTitle').title=song.title
 $('stageKey').textContent='Key '+trans(song.key)
 $('stageCapo').hidden=!stageOn
 $('stageCapo').textContent=$('capo').textContent
-$('titleText').textContent=song.title;$('artist').textContent=song.artist;$('keyText').textContent='Key '+trans(song.key);$('layout').selectedIndex=song.layout
+$('titleText').textContent=song.title;$('artist').textContent=song.artist;$('keyText').textContent='Key '+trans(song.key);$('layout').selectedIndex=song.layout||0
+$('layoutName').textContent=$('layout').options[$('layout').selectedIndex]?.text||'Layout'
 lines=song.raw.split('\n');let blocks=[],b
 lines.forEach((l,i)=>{
 let h=l.match(/^\[([^\]]+)\]\s*$/)
@@ -571,7 +661,8 @@ function tempoFor(s){
 }
 function tempoLabels(){
  const m=tempoFor(song)
- $('tempoButton').textContent=m.bpm+' bpm · '+m.meter
+ $('tempoLabel').textContent=m.bpm+' · '+m.meter
+ $('tempoButton').setAttribute('aria-label','Tempo and count-in, '+m.bpm+' BPM, '+m.meter)
  if(!pulse){
   $('countIn').innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l13 8-13 8Z"/></svg>Count '+m.bpm
   $('countIn').setAttribute('aria-label','Count in '+m.bars+' bars at '+m.bpm+' BPM, '+m.meter)
@@ -801,7 +892,7 @@ function diagram(f){
  f.forEach((n,i)=>{
   const x=25+i*20
   svg+='<path d="M'+x+' 24v'+rows*17+'" stroke="#665e76" stroke-width="'+(1.6-i*.14)+'"/>'
-  svg+=n>0?'<circle fill="#7146ca" cx="'+x+'" cy="'+(32.5+17*(n-first))+'" r="6.8"/>':'<text x="'+x+'" y="17" text-anchor="middle" font-size="16">'+(n?'×':'○')+'</text>'
+  svg+=n>0?'<circle fill="var(--accent)" cx="'+x+'" cy="'+(32.5+17*(n-first))+'" r="6.8"/>':'<text x="'+x+'" y="17" text-anchor="middle" font-size="16">'+(n?'×':'○')+'</text>'
  })
  return svg+'</svg>'
 }
@@ -1035,7 +1126,19 @@ function addLists(data,map,merge){
   db.setLists.push({name:l.name,tracks})
  }
 }
-function settings(){modal('Settings',syncPanel()+'<div class=row><button onclick="pasteChart()">Import chart link</button><button onclick="shareChart()">Copy current chart link</button></div><p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
+const colours=["Violet","Ocean","Forest","Berry","Slate"]
+function applyColour(name,persist=true){
+ if(!colours.includes(name))name='Violet'
+ document.documentElement.dataset.palette=name
+ document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bar').trim()
+ document.querySelectorAll('.paletteChoice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.palette===name))
+ if(persist)try{localStorage.setItem('chordfolio.colour',name)}catch{}
+}
+try{applyColour(localStorage.getItem('chordfolio.colour'),false)}catch{applyColour('Violet',false)}
+function paletteMenu(){
+ return '<div class=paletteHeading>Colour theme <small>On this device</small></div><div role=group aria-label="Colour theme" class=paletteMenu>'+colours.map(name=>'<button class=paletteChoice data-palette="'+name+'" aria-pressed="'+(document.documentElement.dataset.palette===name)+'" onclick="applyColour(this.dataset.palette)"><i></i>'+name+'</button>').join('')+'</div>'
+}
+function settings(){modal('Settings',paletteMenu()+syncPanel()+'<div class=row><button onclick="pasteChart()">Import chart link</button><button onclick="shareChart()">Copy current chart link</button></div><p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
 showUpdateStatus();stateLine()
 $('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.songs?.length||!d.songs.every(s=>typeof s.raw==='string'&&typeof s.key==='string'))throw Error();addLists(d,d.songs.map((_,i)=>db.songs.length+i),false);db.songs.push(...d.songs);Object.assign(db.prefs,d.prefs);save();settings()}catch{alert('Choose a Chordfolio backup')}}}
 function removeSong(i){if(confirm('Delete this chart and remove it from all set lists?')){for(const l of lists())l.tracks=l.tracks.filter(x=>x!==i).map(x=>x>i?x-1:x);db.songs.splice(i,1);if(!db.songs.length)db.songs.push({title:'Untitled',artist:'',key:'G',layout:0,raw:'[Verse 1]'});db.index=Math.max(0,db.songs.indexOf(song));song=db.songs[db.index];done()}}
@@ -1099,7 +1202,7 @@ function stateLine(){
  if($('syncBadge'))$('syncBadge').textContent=cloud&&db.sync?.enabled?message:''
 }
 function syncPanel(){
- return '<div style="background:#f3f0fc;border-radius:10px;padding:12px;margin:12px 0"><div class=row>'+
+ return '<div style="background:var(--soft);border-radius:10px;padding:12px;margin:12px 0"><div class=row>'+
  (cloud?'<button class=primary onclick="enableSync()">'+(db.sync?.enabled?'Sync now':'Enable sync')+'</button>'+
  (db.sync?.enabled?'<button onclick="pauseSync()">Pause sync</button>':'')+
  '<button hidden id=merge onclick="syncNow(true)">Keep both libraries</button>':
@@ -1238,7 +1341,7 @@ function previewChart(input){
  const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&JSON.stringify(tempoFor(s))===JSON.stringify(tempoFor(item))&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.stageCues||[])===JSON.stringify(item.stageCues||[])&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
  const exists=db.songs.some(sameTitle)
  const key=trans(item.key,item.shift)
- modal('Chart preview','<h2>'+esc(item.title)+'</h2><p>'+esc(item.artist)+'</p><b>Key '+esc(key)+' · '+(item.capo?'Capo '+item.capo+' ('+esc(trans(key,item.capo%12))+')':'Capo off')+' · '+layoutNames[item.layout]+'</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:36vh;overflow:auto;background:#f5f2fc;padding:14px;border-radius:10px;font:16px/1.6 Arial">'+esc(item.raw).replace(/\[([^\]\n]+)\]/g,'<b style="color:#6948c9">[$1]</b>')+'</pre><p>'+(exact>=0?'This chart is already in Settings.':exists?'A song with this title exists. This will add a separate arrangement.':cloud&&db.sync?.enabled?'Saves here and syncs when online.':'Saves to this device. '+(cloud?'Enable sync under Settings to use it elsewhere.':''))+'</p><div class=row><button onclick="popup.close()">Cancel</button><button class="primary push" id=addChart>'+(exact>=0?'Open existing':exists?'Add as copy':'Add to Songs')+'</button></div>')
+ modal('Chart preview','<h2>'+esc(item.title)+'</h2><p>'+esc(item.artist)+'</p><b>Key '+esc(key)+' · '+(item.capo?'Capo '+item.capo+' ('+esc(trans(key,item.capo%12))+')':'Capo off')+' · '+layoutNames[item.layout]+'</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:36vh;overflow:auto;background:var(--soft);padding:14px;border-radius:10px;font:16px/1.6 Arial">'+esc(item.raw).replace(/\[([^\]\n]+)\]/g,'<b style="color:var(--accent)">[$1]</b>')+'</pre><p>'+(exact>=0?'This chart is already in Settings.':exists?'A song with this title exists. This will add a separate arrangement.':cloud&&db.sync?.enabled?'Saves here and syncs when online.':'Saves to this device. '+(cloud?'Enable sync under Settings to use it elsewhere.':''))+'</p><div class=row><button onclick="popup.close()">Cancel</button><button class="primary push" id=addChart>'+(exact>=0?'Open existing':exists?'Add as copy':'Add to Songs')+'</button></div>')
  $('addChart').onclick=()=>{
   const before=db.index
   if(exact<0){
