@@ -832,7 +832,7 @@ function sizeMenu(){modal(stageOn?'Stage font size':'Song font size','<div class
 function done(){popup.close();render()}
 function cue(i,section){
 let option=section===undefined?'':'<label class=keepCue><input type=checkbox id=keepCue '+((song.stageCues||[]).includes(section)?'checked':'')+'>Keep cue on Stage when collapsed</label>'
-let exists=lines[i]?.startsWith('!');modal('Playing cue','<input id=msg placeholder="Leave blank to remove" value="'+esc(exists?lines[i].slice(1).trim():'')+'"><div class=row>'+['Build','Palm mute','Flat pick','Let ring'].map(x=>'<button onclick="msg.value=this.textContent">'+x+'</button>').join('')+'</div>'+option+'<button class=primary id=apply>Save cue</button>')
+let exists=lines[i]?.startsWith('!');modal('Playing cue','<input id=msg placeholder="Leave blank to remove" value="'+esc(exists?lines[i].slice(1).trim():'')+'"><div class=row>'+['Build','Palm mute','Flat pick','Let ring','Finger pick','Strum','Walking bass'].map(x=>'<button onclick="msg.value=this.textContent">'+x+'</button>').join('')+'</div>'+option+'<button class=primary id=apply>Save cue</button>')
 $('apply').onclick=()=>{let v=$('msg').value.trim()
  if(section!==undefined){
   const pins=new Set(song.stageCues||[])
