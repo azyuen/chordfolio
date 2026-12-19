@@ -317,6 +317,13 @@ nav .layoutPick:focus-within{outline:2px solid var(--accent)}
  header #enterStage{grid-row:1;grid-column:3}
  header .newSong{grid-row:1;grid-column:2}
 }
+
+nav #keyText{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--accent);padding-inline:8px}
+#keyText:after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+.keyGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.keyGrid button{min-height:52px;font-size:18px;padding:6px 2px;touch-action:manipulation}
+.keyGrid small{display:block;font-size:13px;margin-top:3px;color:inherit}
+.keyGrid button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="var(--light)" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong>
 <div class=libraryTools>
@@ -329,7 +336,7 @@ nav .layoutPick:focus-within{outline:2px solid var(--accent)}
 <button class=primary id=enterStage onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>Stage</button></header>
 <nav aria-label="Song controls"><div class=songName><h1 id=titleText></h1><small id=artist></small></div>
 <button id=editSong onclick="edit()" aria-label="Edit song" title="Edit song"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4"/></svg><span>Edit</span></button>
-<div class="group keyGroup" role=group aria-label="Transpose"><button aria-label="Transpose down" onclick="shiftKey(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><b id=keyText></b><button aria-label="Transpose up" onclick="shiftKey(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<div class="group keyGroup" role=group aria-label="Transpose"><button aria-label="Transpose down" onclick="shiftKey(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=keyText aria-haspopup="dialog" onclick="keyMenu()"></button><button aria-label="Transpose up" onclick="shiftKey(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
 <button id=capo onclick="capoMenu()">Capo off</button>
 <button id=tempoButton onclick="tempoMenu()" aria-label="Tempo and count-in"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 4h4l6 16zM11 16l8-12M15 7l4 2"/></svg><span id=tempoLabel></span></button>
 <label class=layoutPick><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM12 4v16"/></svg><span id=layoutName></span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -375,6 +382,17 @@ function stage(){stopCount();if(stageOn)playing=null;stageOn=document.body.class
 function soundingKey(fret){
  const shape=trans(song.key)
  return trans(shape,fret%12)
+}
+function keyMenu(){
+ if(stageOn)return
+ const base=pitch(song.key),current=pitch(trans(song.key)),capo=song.capo||0
+ const choices=notes.map((_,i)=>{
+  const shift=(i-base+12)%12
+  const key=trans(song.key,shift)
+  const heard=capo?'<small>('+esc(trans(key,capo%12))+')</small>':''
+  return '<button aria-pressed="'+(current===i)+'" onclick="song.shift='+shift+';done()">'+esc(key)+heard+'</button>'
+ })
+ modal('Transpose song','<p>Original key <b>'+esc(song.key)+'</b>'+(capo?' · Capo '+capo+'. Brackets show the sounding key.':'')+'</p><div class=keyGrid>'+choices.join('')+'</div>')
 }
 function capoMenu(){
  modal('Capo fret','<p>Brackets show the sounding key. The written chords stay the same.</p><div class=row>'+Array.from({length:13},(_,n)=>'<button class="'+(n===(song.capo||0)?'primary':'')+'" style="min-width:46px;height:44px" onclick="song.capo='+n+';done()">'+(n?n+' ('+esc(soundingKey(n))+')':'Off')+'</button>').join('')+'</div>')
