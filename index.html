@@ -914,6 +914,24 @@ function defaultsFor(c){
  if(Array.isArray(db.prefs[c]))return db.prefs[c]
  return forms(c).map(x=>c+' · '+x).concat(/^[A-G][#b]?$/.test(c)?[c+'sus4',c+'add9']:[])
 }
+// Keep these built-in alternatives available even with a personal defaults list.
+const openShapes={
+ G:['320033','3x0003','x-10-12-0-0-x','x-10-12-0-0-10'],
+ G6:['355000','x-10-12-0-0-0'],
+ Cmaj7:['x35000','8-x-10-0-0-0'],
+ Dadd9:['x57770'],
+ Em:['079000']
+}
+function openDefaults(c,choices){
+ const names=({G:['G','G6'],C:['Cmaj7'],D:['Dadd9']})[c]||[c]
+ const seen=new Set()
+ for(const v of choices){
+  const f=decodeShape(v)
+  if(f)seen.add(codeFor(f))
+  else if(names.includes(v))seen.add(forms(v)[0])
+ }
+ return names.flatMap(name=>(openShapes[name]||[]).filter(code=>!seen.has(code)).map(code=>name+' · '+code))
+}
 function baseFret(f){const stops=f.filter(n=>n>0);return Math.max(1,Math.min(20,...stops,Math.max(...stops,1)-4))}
 function diagram(f){
  const first=baseFret(f),rows=Math.max(5,Math.max(...f)-first+1)
@@ -939,14 +957,21 @@ function voice(el){
  $('plot').onclick=()=>shapesHome(el,decodeShape(current)||decodeShape(forms(c)[0]||''))
  $('defaults').value=opts.join('\n')
  const choices=[...new Set([...(current?[current]:[]),...opts])]
- for(const v of choices){
+ const extras=openDefaults(c,choices)
+ for(const v of [...choices,...extras]){
+  if(v===extras[0]){
+   const heading=document.createElement('h3')
+   heading.textContent='Open strings'
+   heading.style.cssText='grid-column:1/-1;margin:8px 0 0'
+   $('choices').append(heading)
+  }
   const btn=document.createElement('button'),f=decodeShape(v)||decodeShape(forms(v)[0]||'')
   const label=decodeShape(v)?(v.includes('·')?v.split('·')[0].trim():c):v
   btn.innerHTML='<b>'+esc(label)+'</b>'+(f?diagram(f)+'<small>'+codeFor(f)+'</small>':'<small>Text only</small>')
   if(v===current)btn.className='picked'
   btn.onclick=()=>use(v);$('choices').append(btn)
  }
- if(!choices.length)$('choices').textContent='No preset for this chord. Plot your own shape above.'
+ if(!choices.length&&!extras.length)$('choices').textContent='No preset for this chord. Plot your own shape above.'
  $('remember').onclick=()=>{db.prefs[c]=[...new Set($('defaults').value.split('\n').map(x=>x.trim()).filter(Boolean))];save();voice(el)}
 }
 function shapesHome(origin=null,initial=null){
