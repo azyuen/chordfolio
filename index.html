@@ -1059,7 +1059,7 @@ popup.addEventListener('click',e=>{
 function songsPanel(adding=false){
  const keys=[...new Set(db.songs.map(s=>trans(s.key,s.shift||0)))].sort()
  drawer(adding?'Add songs':'Songs',
- '<div class=panelBody><div class=catalog><div class=tools><input id=query type=search placeholder="Search titles, artists or lyrics" aria-label="Search songs" autocomplete=off>'+
+ '<div class=panelBody>'+ (adding?'':'<button onclick="practiceRoom()">Practice Room · 10 min</button>')+'<div class=catalog><div class=tools><input id=query type=search placeholder="Search titles, artists or lyrics" aria-label="Search songs" autocomplete=off>'+
  '<div class=row><select id=order aria-label="Sort songs"><option value=title>Title A–Z</option><option value=artist>Artist</option><option value=new>Newest first</option><option value=old>Oldest first</option></select>'+
  '<select id=filter aria-label="Filter by written key"><option value="">All keys</option>'+keys.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><small id=total class=push></small></div></div>'+
  '<div class=scroll id=matches></div></div>'+
@@ -1194,9 +1194,9 @@ try{applyColour(localStorage.getItem('chordfolio.colour'),false)}catch{applyColo
 function paletteMenu(){
  return '<div class=paletteHeading>Colour theme <small>On this device</small></div><div role=group aria-label="Colour theme" class=paletteMenu>'+colours.map(name=>'<button class=paletteChoice data-palette="'+name+'" aria-pressed="'+(document.documentElement.dataset.palette===name)+'" onclick="applyColour(this.dataset.palette)"><i></i>'+name+'</button>').join('')+'</div>'
 }
-function settings(){modal('Settings',paletteMenu()+syncPanel()+'<div class=row><button onclick="pasteChart()">Import chart link</button><button onclick="shareChart()">Copy current chart link</button></div><p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
+function settings(){modal('Settings','<button class=primary onclick="practiceRoom()">Practice Room · 10 min</button>'+paletteMenu()+googlePanel()+syncPanel()+'<div class=row><button onclick="pasteChart()">Import chart link</button><button onclick="shareChart()">Copy current chart link</button></div><p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
 showUpdateStatus();stateLine()
-$('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.songs?.length||!d.songs.every(s=>typeof s.raw==='string'&&typeof s.key==='string'))throw Error();addLists(d,d.songs.map((_,i)=>db.songs.length+i),false);db.songs.push(...d.songs);Object.assign(db.prefs,d.prefs);save();settings()}catch{alert('Choose a Chordfolio backup')}}}
+$('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.songs?.length||!d.songs.every(s=>typeof s.raw==='string'&&typeof s.key==='string'))throw Error();addLists(d,d.songs.map((_,i)=>db.songs.length+i),false);db.songs.push(...d.songs);Object.assign(db.prefs,d.prefs);if(d.practice)mergePractice(d.practice);save();settings()}catch{alert('Choose a Chordfolio backup')}}}
 function removeSong(i){if(confirm('Delete this chart and remove it from all set lists?')){for(const l of lists())l.tracks=l.tracks.filter(x=>x!==i).map(x=>x>i?x-1:x);db.songs.splice(i,1);if(!db.songs.length)db.songs.push({title:'Untitled',artist:'',key:'G',layout:0,raw:'[Verse 1]'});db.index=Math.max(0,db.songs.indexOf(song));song=db.songs[db.index];done()}}
 function backup(){let a=document.createElement('a');a.download='Chordfolio.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({index:db.index,...libraryData()})],{type:'application/json'}));a.click()}
 function appSignature(doc){
@@ -1248,8 +1248,237 @@ if(location.search.includes('cf_refresh=')){
 window.addEventListener('pageshow',()=>checkApp())
 window.addEventListener('online',()=>checkApp(true))
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkApp()})
-const cloud=location.hostname==='chordfolio-stage-97.maifun.chatgpt.site'
-const libraryData=()=>({songs:db.songs,prefs:db.prefs,...(db.setLists?{setLists:db.setLists}:{})})
+
+// Practice Room
+function localDay(d=new Date()){
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+function pitchHz(x,sr){
+ let energy=0
+ for(const v of x)energy+=v*v
+ if(energy/x.length<0.00006)return 0
+ const max=Math.min(Math.floor(sr/80),x.length>>1),err=new Float32Array(max+2)
+ for(let lag=1;lag<=max+1;lag++){
+  let sum=0
+  for(let i=0;i<x.length-max-2;i++)sum+=(x[i]-x[i+lag])**2
+  err[lag]=sum
+ }
+ for(let j=Math.floor(sr/650);j<max;j++){
+  if(err[j]<energy*.16&&err[j]<err[j-1]&&err[j]<=err[j+1]){
+   return sr/(j+.5*(err[j-1]-err[j+1])/(err[j-1]+err[j+1]-2*err[j]))
+  }
+ }
+ return 0
+}
+function practiceRoom(){
+ const p=db.practice??={days:{},bpm:60}
+ const monday=new Date()
+ monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
+ const week=localDay(monday)
+ const patterns=['6 6 5 5 4 4 5 5','5 4 5 4 3 4 3 4','4 3 2 3 4 3 2 3','5 3 4 2 5 3 4 2']
+ let part=0,left=180,running=false,ctx,stream,loop,listen,click,trial=0,beats=0
+ let selected=Math.max(0,db.songs.findIndex(s=>s.title===(p.title||song.title)))
+ const names=['Voice','Picking','Song']
+ const panel=()=> $('prBody')
+ modal('Practice Room',`<div id="pr">
+ <div class=row id=prTabs>${names.map((s,i)=>'<button>'+s+' · '+[3,3,4][i]+'m</button>').join('')}</div>
+ <div style="padding:16px;background:var(--soft);border-radius:14px;margin:14px 0">
+ <div class=row><strong id=prTime style="font: bold 32px monospace"></strong><button id=prStart class="primary push">Start</button><button id=prNext>Next</button></div>
+ <progress id=prProgress style="width:100%;margin:12px 0"></progress>
+ <div id=prBody></div></div><small id=prLog></small></div>`)
+ function stopAudio(){
+  trial++;clearInterval(listen);clearInterval(click)
+  stream?.getTracks().forEach(t=>t.stop());stream=null
+ }
+ function sound(hz,length){
+  const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
+  o.frequency.value=hz;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.0001,t+length)
+  o.connect(g);g.connect(ctx.destination);o.start();o.stop(t+length)
+ }
+ function audio(){
+  ctx??=new (window.AudioContext||window.webkitAudioContext)()
+  ctx.resume()
+ }
+ function show(){
+  $('prStart').textContent=running?'Pause':'Start'
+  $('prTime').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+  $('prProgress').value=1-left/(part===2?240:180)
+  $('prLog').textContent=Object.keys(p.days).filter(k=>k>=week).length+' days this week · '+Object.keys(p.days).length+' days played'
+ }
+ function pause(){
+  running=false;clearInterval(loop);stopAudio();show()
+  if($('prRead'))$('prRead').textContent='Tap a note to try again.'
+ }
+ function tick(){
+  if(part!==1)return
+  clearInterval(click)
+  const beat=()=>{
+   const notes=$('prStrings').children
+   for(let i=0;i<8;i++)notes[i].classList.toggle('primary',i===beats%8)
+   sound(beats%8===0?1050:700,.065);beats++
+  }
+  beat();click=setInterval(beat,60000/p.bpm)
+ }
+ function begin(){
+  if(running)return
+  audio();running=true;tick();show()
+  loop=setInterval(()=>{
+   record();left--;if(left%15===0)save();show()
+   if(!left){sound(880,.4);advance()}
+  },1000)
+ }
+ function record(){
+  const day=p.days[localDay()]??={seconds:0}
+  day.seconds++;if(part===1)day.bpm=p.bpm
+ }
+ function advance(){
+  pause();save()
+  if(part<2)openPart(part+1)
+  else{
+   $('prStart').hidden=true;$('prNext').hidden=true
+   panel().innerHTML='<h3>Session finished</h3><p>Time to play for fun.</p><button id=prPlay>Open selected song</button>'
+   $('prPlay').onclick=()=>chooseSong(selected)
+  }
+ }
+ function openPart(i){
+  pause();part=i;left=i===2?240:180;beats=0
+  $('prStart').hidden=$('prNext').hidden=false
+  $('prNext').textContent=i===2?'Finish':'Next'
+  Array.from($('prTabs').children).forEach((b,j)=>b.classList.toggle('primary',j===i))
+  if(i===0){
+   panel().innerHTML='<h3>Match and hold</h3><p>Tap a note. Listen, then sing “ah” for three seconds. Guess flat or sharp before checking.</p><div id=prNotes class=row></div><p id=prRead aria-live=polite>Microphone stays on this device.</p><small id=prStats></small>'
+   const last=p.days[Object.keys(p.days).sort().reverse().find(k=>p.days[k].pitch)]?.pitch
+   if(last)$('prStats').textContent='Last hold · '+last
+   ;['E3','F♯3','G♯3','A3','B3','C♯4','D4'].forEach((label,j)=>{
+    const b=document.createElement('button');b.textContent=label
+    b.onclick=async()=>{
+     begin();stopAudio();const id=trial,hz=440*2**(([52,54,56,57,59,61,62][j]-69)/12)
+     const read=$('prRead');read.textContent='Preparing microphone…'
+     try{
+      const mic=await navigator.mediaDevices.getUserMedia({audio:true})
+      if(trial!==id){mic.getTracks().forEach(t=>t.stop());return}
+      stream=mic
+      const a=ctx.createAnalyser();a.fftSize=4096
+      ctx.createMediaStreamSource(mic).connect(a)
+      const x=new Float32Array(4096),values=[]
+      sound(hz,.8);read.textContent='Listen · '+label
+      const start=performance.now()+950
+      let onset
+      listen=setInterval(()=>{
+       const now=performance.now()
+       if(now<start)return
+       a.getFloatTimeDomainData(x)
+       const f=pitchHz(x,ctx.sampleRate)
+       if(f){onset??=now;values.push(1200*Math.log2(f/hz))}
+       read.textContent=onset?'Hold · '+Math.max(0,3-(now-onset)/1000).toFixed(1):'Sing now'
+       if(now-start<6500&&(!onset||now-onset<3000))return
+       stopAudio()
+       if(values.length<20){read.textContent='Too little clear sound. Try again in a quieter spot.';return}
+       const median=v=>v.slice().sort((a,b)=>a-b)[Math.floor(v.length/2)]
+       const centre=median(values),entry=median(values.slice(0,4)),spread=median(values.map(v=>Math.abs(v-centre)))
+       const fmt=n=>Math.round(n)+'¢'
+       read.textContent=label+' · Entry '+fmt(entry)+' · Centre '+fmt(centre)+' · Typical movement '+fmt(spread)
+       const day=p.days[localDay()]??={seconds:0}
+       day.pitch=read.textContent;day.attempts=(day.attempts||0)+1
+       $('prStats').textContent=day.attempts+' holds today · − flat / + sharp'
+       save()
+      },75)
+     }catch{if(id===trial){stopAudio();sound(hz,.8);read.textContent='Mic unavailable. Match by ear or allow microphone access.'}}
+    }
+    $('prNotes').append(b)
+   })
+  }else if(i===1){
+   const pattern=p.pattern??0
+   panel().innerHTML='<h3>Alternate picking</h3><p>Open strings · 6 is low E. One pick per click. Keep the volume even.</p><select id=prPattern aria-label="Picking exercise">'+['Double notes','String crossings','Return pattern','String skips'].map((n,j)=>'<option '+(j===pattern?'selected':'')+'>'+n+'</option>').join('')+'</select><div id=prStrings style="display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:14px 0">'+patterns[pattern].split(' ').map((n,j)=>'<button style="padding:6px 0;display:block;min-width:0">'+n+'<br>'+(j%2?'↑':'↓')+'</button>').join('')+'</div><label>Tempo · <b id=prBpm>'+p.bpm+'</b> BPM<input type=range min=40 max=150 value='+p.bpm+' style="width:100%" id=prSpeed></label>'
+   $('prSpeed').oninput=e=>{p.bpm=+e.target.value;$('prBpm').textContent=p.bpm;if(running)tick();save()}
+   $('prPattern').onchange=e=>{p.pattern=e.target.selectedIndex;save();openPart(1)}
+  }else{
+   panel().innerHTML='<h3>Song of the week</h3><select style="width:100%" aria-label="Practice song" id=prSong>'+db.songs.map((s,j)=>'<option '+(j===selected?'selected':'')+'>'+esc(s.title)+'</option>').join('')+'</select><p>Loop two difficult bars slowly. Add vocals, then play through the section.</p><pre id=prChart style="white-space:pre-wrap;overflow:auto;max-height:30vh"></pre>'
+   const chart=()=>{$('prChart').textContent=db.songs[selected].raw}
+   $('prSong').onchange=e=>{selected=e.target.selectedIndex;p.title=db.songs[selected].title;chart();save()};chart()
+  }
+  show()
+ }
+ Array.from($('prTabs').children).forEach((b,i)=>b.onclick=()=>openPart(i))
+ $('prStart').onclick=()=>running?pause():begin()
+ $('prNext').onclick=advance
+ popup.addEventListener('close',()=>{clearInterval(loop);stopAudio();ctx?.close();save()},{once:true})
+ document.addEventListener('visibilitychange',function hide(){
+  if(!panel())document.removeEventListener('visibilitychange',hide)
+  else if(document.hidden)pause()
+ })
+ openPart(0)
+}
+
+// Firebase is optional. Keep the private host's existing API separate.
+const privateHost=location.hostname==='chordfolio-stage-97.maifun.chatgpt.site'
+const configKey='chordfolio.firebase.web'
+let config=JSON.parse(localStorage.getItem(configKey)||'null')
+let firebaseUser,authLib,storeLib,authClient,firestoreClient
+const cloud=privateHost||!!config
+function googlePanel(){
+ if(privateHost)return ''
+ if(!config)return '<button onclick="configureGoogle()">Set up Google sync</button>'
+ return firebaseUser?'<p>'+esc(firebaseUser.email)+'</p><button onclick="disconnectGoogle()">Sign out</button>':'<button id=googleLogin '+(authClient?'':'disabled')+' onclick="connectGoogle()">Sign in with Google</button>'
+}
+function configureGoogle(){
+ const input=prompt('Paste the Firebase web app config object (apiKey, projectId, authDomain and appId). Never paste a service account key.')
+ if(!input)return
+ try{
+  const obj=JSON.parse(input.slice(input.indexOf('{'),input.lastIndexOf('}')+1).replace(/([{,]\s*)(\w+)\s*:/g,'$1"$2":').replace(/,\s*}/g,'}'))
+  const clean={}
+  for(const k of ['apiKey','projectId','authDomain','appId']){
+   if(typeof obj[k]!=='string'||!obj[k])throw Error()
+   clean[k]=obj[k]
+  }
+  if(clean.authDomain!==clean.projectId+'.firebaseapp.com')throw Error()
+  localStorage.setItem(configKey,JSON.stringify(clean));location.reload()
+ }catch{alert('Use the web config with the default firebaseapp.com domain and double-quoted values.')}
+}
+async function setupGoogle(){
+ try{
+  const base='https://www.gstatic.com/firebasejs/10.14.1/firebase-'
+  const [app,a,f]=await Promise.all(['app','auth','firestore'].map(k=>import(base+k+'.js')))
+  const instance=app.initializeApp(config)
+  authLib=a;storeLib=f;authClient=a.getAuth(instance);firestoreClient=f.getFirestore(instance)
+  a.onAuthStateChanged(authClient,user=>{
+   firebaseUser=user
+   if(!user||db.sync?.uid!==user.uid){message=user?'Enable sync to link this library':'Sign in to sync';conflict=false}
+   else if(db.sync.enabled)scheduleSync()
+   if($('connection')){settings();if($('googleLogin'))$('googleLogin').disabled=false}
+  })
+ }catch{message='Google unavailable · reconnect and reload';stateLine()}
+}
+async function connectGoogle(){
+ try{await authLib.signInWithPopup(authClient,new authLib.GoogleAuthProvider())}
+ catch(e){alert('Google sign-in failed · '+e.code)}
+}
+async function disconnectGoogle(){
+ if(busy||!confirm('Sign out? Your offline library stays on this device.'))return
+ if(db.sync)db.sync.enabled=false
+ save();await authLib.signOut(authClient)
+}
+async function googleApi(payload){
+ const uid=firebaseUser.uid,f=storeLib
+ if(db.sync.uid!==uid)throw Error('account')
+ const ref=f.doc(firestoreClient,'chordfolioUsers',uid)
+ function decode(s){
+  if(!s.exists())return {version:'',data:null}
+  const v=s.data();return {version:v.version,data:JSON.parse(v.library)}
+ }
+ if(!payload)return decode(await f.getDocFromServer(ref))
+ const library=JSON.stringify(payload.data)
+ if(new Blob([library]).size>1000000)throw Error('size')
+ return f.runTransaction(firestoreClient,async tx=>{
+  const current=decode(await tx.get(ref))
+  if(current.version!==payload.version)throw Error('retry')
+  const version=Date.now()+'-'+Math.random()
+  tx.set(ref,{version,library})
+  return {version}
+ })
+}
+
+const libraryData=()=>({songs:db.songs,...(!privateHost&&db.practice?{practice:db.practice}:{}),prefs:db.prefs,...(db.setLists?{setLists:db.setLists}:{})})
 let previous=JSON.stringify(libraryData()),busy=false,conflict=false,timer,offlineReady=false
 let message=db.sync?.enabled?'Checking cloud…':'Sync is off'
 function stateLine(){
@@ -1257,7 +1486,11 @@ function stateLine(){
  if($('merge'))$('merge').hidden=!conflict
  if($('syncBadge'))$('syncBadge').textContent=cloud&&db.sync?.enabled?message:''
 }
+function mergePractice(other){
+ if(other)db.practice={...other,...db.practice,days:{...other.days,...db.practice?.days}}
+}
 function syncPanel(){
+ if(config&&!privateHost&& !firebaseUser)return '<p id=connection></p>'
  return '<div style="background:var(--soft);border-radius:10px;padding:12px;margin:12px 0"><div class=row>'+
  (cloud?'<button class=primary onclick="enableSync()">'+(db.sync?.enabled?'Sync now':'Enable sync')+'</button>'+
  (db.sync?.enabled?'<button onclick="pauseSync()">Pause sync</button>':'')+
@@ -1266,9 +1499,13 @@ function syncPanel(){
  '</div><small id=connection></small></div>'
 }
 function enableSync(){
- if(!db.sync?.enabled){
-  if(!confirm('Sync this library to your private Chordfolio account? A local copy stays on this device for offline use.'))return
-  db.sync={enabled:true,version:db.sync?.version||'',dirty:db.sync?.dirty??(previous!==sampleData)}
+ if(!privateHost&&db.sync?.uid!==firebaseUser.uid){
+  if(!confirm('Link this device’s local songs and practice history to '+firebaseUser.email+'? An offline copy stays here.'))return
+  db.sync={enabled:true,uid:firebaseUser.uid,version:'',dirty:previous!==sampleData}
+  save();settings()
+ }else if(!db.sync?.enabled){
+  if(!confirm('Sync this library to your account? A local copy stays on this device for offline use.'))return
+  db.sync={...db.sync,enabled:true,version:db.sync?.version||'',dirty:db.sync?.dirty??(previous!==sampleData)}
   save();settings()
  }
  syncNow()
@@ -1282,6 +1519,7 @@ function scheduleSync(){
  if(cloud&&db.sync?.enabled&&!conflict)timer=setTimeout(()=>syncNow(),1200)
 }
 async function api(payload){
+ if(!privateHost)return googleApi(payload)
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000)
  try{
   const r=await fetch('./library.json',{method:payload?'PUT':'GET',headers:{'X-Chordfolio':'1','Content-Type':'application/json'},body:payload?JSON.stringify(payload):undefined,cache:'no-store',signal:controller.signal})
@@ -1291,10 +1529,12 @@ async function api(payload){
  }finally{clearTimeout(timeout)}
 }
 async function syncNow(merge=false){
+ if(!privateHost&&(!firebaseUser||db.sync?.uid!==firebaseUser.uid))return
  if(!cloud||!db.sync?.enabled||busy||stageOn||($('popup').open&&!$('connection')))return
  busy=true;message='Syncing…';stateLine()
  try{
   const remote=await api(),meta=db.sync
+  if(!privateHost&&firebaseUser?.uid!==meta.uid)return
   if(stageOn||($('popup').open&&!$('connection'))){message='Sync deferred';return}
   const current=JSON.stringify(libraryData())
   if(remote.data&&remote.version!==meta.version&&current!==JSON.stringify(remote.data)){
@@ -1302,10 +1542,11 @@ async function syncNow(merge=false){
    if(meta.dirty){
     const seen=new Map(db.songs.map((s,i)=>[JSON.stringify(s),i]))
     const map=remote.data.songs.map(s=>seen.get(JSON.stringify(s))??(db.songs.push(s)-1))
-    addLists(remote.data,map,true)
+    addLists(remote.data,map,true);mergePractice(remote.data.practice)
     for(const [key,list] of Object.entries(remote.data.prefs))db.prefs[key]=[...new Set([...(db.prefs[key]||[]),...list])]
    }else{
     const title=song.title
+    if(!privateHost)db.practice=remote.data.practice
     db.songs=remote.data.songs;db.prefs=remote.data.prefs;delete db.setLists;addLists(remote.data,db.songs.map((_,i)=>i),false)
     db.index=Math.max(0,db.songs.findIndex(s=>s.title===title));song=db.songs[db.index]
    }
@@ -1325,7 +1566,7 @@ async function syncNow(merge=false){
   if(meta.dirty)scheduleSync()
   if(!save())message='Storage full — export backup'
  }catch(err){
-  message=err.message==='retry'?'Retrying…':navigator.onLine?'Sync failed · retry or reopen to sign in':'Offline · sync pending'
+  message=err.message==='size'?'Library over 1 MB · sync paused':err.message==='retry'?'Retrying…':navigator.onLine?'Sync failed · retry or reopen to sign in':'Offline · sync pending'
   if(err.message==='retry')scheduleSync()
  }finally{busy=false;stateLine()}
 }
@@ -1425,6 +1666,7 @@ function incoming(){
 window.addEventListener('hashchange',incoming)
 $('popup').addEventListener('close',incoming)
 
+if(config&&!privateHost)setupGoogle()
 render()
 incoming()
 </script>
