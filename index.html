@@ -315,7 +315,7 @@ nav .layoutPick:focus-within{outline:2px solid var(--accent)}
  header .settingsBtn{width:auto}
  header .settingsBtn span{display:inline}
  header #enterStage{grid-row:1;grid-column:3}
- header .newSong{grid-row:1;grid-column:2}
+ 
 }
 
 nav #keyText{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--accent);padding-inline:8px}
@@ -324,16 +324,40 @@ nav #keyText{display:flex;align-items:center;justify-content:center;gap:5px;colo
 .keyGrid button{min-height:52px;font-size:18px;padding:6px 2px;touch-action:manipulation}
 .keyGrid small{display:block;font-size:13px;margin-top:3px;color:inherit}
 .keyGrid button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+
+header button[aria-pressed=true]{background:white;color:var(--bar)}
+.libraryActions button{flex:1}
+body.practising>nav,body.practising>#sheet,body.practising>footer{display:none!important}
+body.practising{overflow:auto;height:auto}
+#practicePage{max-width:820px;margin:auto;padding:clamp(14px,4vw,40px);color:var(--ink)}
+#practicePage h1{font-size:26px;margin:0 0 20px}
+#prTabs{display:flex;gap:6px}
+#prTabs button{flex:1;padding:0 4px}
+#pr>div:nth-child(2){background:white!important;border:1px solid var(--line)}
+#prBody{line-height:1.55}
+#prBody h3{font-size:20px;margin:12px 0}
+#prNotes{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#prNotes button{padding:0;min-height:64px}
+#pr progress{accent-color:var(--accent)}
+#prChart{font-size:16px;line-height:1.6;max-height:none!important}
+@media(max-width:560px){
+ header #enterStage{grid-row:2;grid-column:3}
+ header .settingsBtn{grid-row:2;grid-column:1}
+ header #chartTab{grid-row:1;grid-column:2}
+ header #practiceTab{grid-row:1;grid-column:3}
+ #prNotes{grid-template-columns:repeat(4,1fr)}
+ #prTabs button{font-size:12px}
+}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="var(--light)" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong>
 <div class=libraryTools>
 <button class=settingsBtn onclick="settings()" aria-label="Settings"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4l.7 2.6 2 .9 2.4-1.1 2 3.4-2 1.8v2.8l2 1.8-2 3.4-2.4-1.1-2 .9L14 21h-4l-.7-2.6-2-.9-2.4 1.1-2-3.4 2-1.8v-2.8l-2-1.8 2-3.4 2.4 1.1 2-.9zM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 0 1 6.6 0"/></svg><span>Settings</span></button>
 <button onclick="songsPanel()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h7M4 15h4M18 16V5l4 2M18 16a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg>Songs</button>
-<button onclick="sets()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg>Set lists</button>
+<button id=chartTab onclick="leavePractice()" aria-pressed="true">Chart</button>
+<button id=practiceTab onclick="practiceRoom()" aria-pressed="false">Practice</button>
 <button onclick="shapesHome()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM9 4v16M15 4v16M4 9h16M4 15h16M9 12h.1M15 6h.1"/></svg>Shapes</button>
 </div>
-<button class=newSong onclick="edit(true)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>New song</button>
-<button class=primary id=enterStage onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>Stage</button></header>
+<button class=primary id=enterStage onclick="leavePractice();stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>Stage</button></header><section hidden id=practicePage aria-label="Practice Room"></section>
 <nav aria-label="Song controls"><div class=songName><h1 id=titleText></h1><small id=artist></small></div>
 <button id=editSong onclick="edit()" aria-label="Edit song" title="Edit song"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4"/></svg><span>Edit</span></button>
 <div class="group keyGroup" role=group aria-label="Transpose"><button aria-label="Transpose down" onclick="shiftKey(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=keyText aria-haspopup="dialog" onclick="keyMenu()"></button><button aria-label="Transpose up" onclick="shiftKey(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
@@ -378,7 +402,7 @@ const notes='C C# D Eb E F F# G Ab A Bb B'.split(' '),pitch=n=>('C D EF G A B'.i
 function trans(c,k=song.shift||0){return k?c.replace(/(^|\/)([A-G][#b]?)/g,(_,a,n)=>a+notes[(pitch(n)+k+120)%12]):c}
 function save(){if(cloud){const next=JSON.stringify(libraryData());if(previous!==next){previous=next;db.sync ||= {enabled:false,version:""};db.sync.dirty=true;if(db.sync.enabled){message="Changes pending";stateLine();scheduleSync()}}}try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup';return false}return true}
 function shiftKey(d){song.shift=((song.shift||0)+d+12)%12;render()}
-function stage(){stopCount();if(stageOn)playing=null;stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render();if(!stageOn)incoming()}
+function stage(){leavePractice();stopCount();if(stageOn)playing=null;stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render();if(!stageOn)incoming()}
 function soundingKey(fret){
  const shape=trans(song.key)
  return trans(shape,fret%12)
@@ -554,7 +578,7 @@ $('fit').textContent=song.size?'Aa '+song.size:'Aa Fit'
 $('stageFit').textContent=song.stageSize?'Aa '+song.stageSize:'Aa Fit'
 $('statusText').textContent=(s.scrollHeight>s.clientHeight||s.scrollWidth>s.clientWidth?'Scroll needed · ':'')+s.style.fontSize}
 window.onresize=()=>{if(!popup.open)resize()}
-function modal(title,html){stopCount();popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;if(!popup.open){popup.showModal();lockChart(true)}}
+function modal(title,html){if(document.body.classList.contains("practising"))leavePractice();stopCount();popup.className="";popup.innerHTML='<div class=row><h2>'+esc(title)+'</h2><button class=push onclick="popup.close()">✕</button></div>'+html;if(!popup.open){popup.showModal();lockChart(true)}}
 
 // Keep the underlying chart fixed while the library or editor owns the screen.
 let pinch=null, drag=null, blockTapUntil=0, lastTouchY=0
@@ -1059,12 +1083,12 @@ popup.addEventListener('click',e=>{
 function songsPanel(adding=false){
  const keys=[...new Set(db.songs.map(s=>trans(s.key,s.shift||0)))].sort()
  drawer(adding?'Add songs':'Songs',
- '<div class=panelBody>'+ (adding?'':'<button onclick="practiceRoom()">Practice Room · 10 min</button>')+'<div class=catalog><div class=tools><input id=query type=search placeholder="Search titles, artists or lyrics" aria-label="Search songs" autocomplete=off>'+
+ (adding?'':'<div class="row libraryActions"><button class=primary onclick="edit(true)">＋ New song</button><button onclick="sets()">Set lists</button></div>')+'<div class=panelBody><div class=catalog><div class=tools><input id=query type=search placeholder="Search titles, artists or lyrics" aria-label="Search songs" autocomplete=off>'+
  '<div class=row><select id=order aria-label="Sort songs"><option value=title>Title A–Z</option><option value=artist>Artist</option><option value=new>Newest first</option><option value=old>Oldest first</option></select>'+
  '<select id=filter aria-label="Filter by written key"><option value="">All keys</option>'+keys.map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><small id=total class=push></small></div></div>'+
  '<div class=scroll id=matches></div></div>'+
  (adding?'<aside class=queue><small>PLAYING ORDER</small><h2 id=setName></h2><div class=scroll id=queueRows></div></aside>':'')+'</div>'+
- '<div class=bar>'+(adding?'<b id=addedNote role=status></b><button id=backSet class=primary onclick="sets()">Done</button>':'<button onclick="pasteChart()">Import link</button><button class=primary onclick="edit(true)">＋ New song</button>')+'</div>')
+ '<div class=bar>'+(adding?'<b id=addedNote role=status></b><button id=backSet class=primary onclick="sets()">Done</button>':'<button onclick="pasteChart()">Import link</button>')+'</div>')
  if(adding){
   popup.classList.add('builder')
   $('setName').textContent=active().name
@@ -1097,7 +1121,7 @@ function results(){
  $('matches').scrollTop=0
  if(add)marks()
 }
-function chooseSong(i){song=db.songs[db.index=i];done();$('sheet').scrollTop=0}
+function chooseSong(i){leavePractice();song=db.songs[db.index=i];done();$('sheet').scrollTop=0}
 function songActions(i){
  modal(db.songs[i].title,'<div class=row><button id=openSong>Open</button><button id=copySong>Copy chart link</button><button id=deleteSong>Delete song</button></div>')
  $('openSong').onclick=()=>chooseSong(i)
@@ -1109,7 +1133,7 @@ function active(){return lists()[selectedSet]}
 function sets(){
  selectedSet=Math.min(selectedSet,Math.max(0,lists().length-1))
  const a=active()
- drawer('Set list','<div class=row>'+(a?'<select id=setChoice aria-label="Choose set list" onchange="selectedSet=this.selectedIndex;sets()">'+lists().map((l,i)=>'<option '+(selectedSet===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select>':'')+'<button onclick="nameSet(false)">＋ New set</button></div>'+
+ drawer('Set list','<button onclick="songsPanel()">← Songs</button><div class=row>'+(a?'<select id=setChoice aria-label="Choose set list" onchange="selectedSet=this.selectedIndex;sets()">'+lists().map((l,i)=>'<option '+(selectedSet===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select>':'')+'<button onclick="nameSet(false)">＋ New set</button></div>'+
  (a?'<div class=row><button onclick="nameSet(true)">Rename</button><button onclick="dropSet()">Delete set</button><small class=push>'+a.tracks.length+' songs</small></div><div class=scroll id=runningOrder>'+
  (a.tracks.map((id,i)=>'<div class=entry><b class="number dragHandle" title="Drag to reorder">'+(i+1)+'</b>'+info(db.songs[id])+
  '<button aria-label="Move up" '+(!i?'disabled':'')+' onclick="moveTrack('+i+',-1)">↑</button><button aria-label="Move down" '+(i===a.tracks.length-1?'disabled':'')+' onclick="moveTrack('+i+',1)">↓</button><button aria-label="Remove from set" onclick="moveTrack('+i+',0)">×</button></div>').join('')||'<p>Add songs in playing order. You can include a song more than once.</p>')+
@@ -1194,7 +1218,7 @@ try{applyColour(localStorage.getItem('chordfolio.colour'),false)}catch{applyColo
 function paletteMenu(){
  return '<div class=paletteHeading>Colour theme <small>On this device</small></div><div role=group aria-label="Colour theme" class=paletteMenu>'+colours.map(name=>'<button class=paletteChoice data-palette="'+name+'" aria-pressed="'+(document.documentElement.dataset.palette===name)+'" onclick="applyColour(this.dataset.palette)"><i></i>'+name+'</button>').join('')+'</div>'
 }
-function settings(){modal('Settings','<button class=primary onclick="practiceRoom()">Practice Room · 10 min</button>'+paletteMenu()+googlePanel()+syncPanel()+'<div class=row><button onclick="pasteChart()">Import chart link</button><button onclick="shareChart()">Copy current chart link</button></div><p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
+function settings(){modal('Settings',''+paletteMenu()+googlePanel()+syncPanel()+'<div class=row><button onclick="pasteChart()">Import chart link</button><button onclick="shareChart()">Copy current chart link</button></div><p>Export a backup here, then restore it once in the private app to transfer existing songs. Restoring adds songs to this library.</p><div class=row><button onclick="backup()">Export backup</button><button onclick="restore.click()">Restore backup</button><input style="display:none" id=restore type=file accept=".json"></div><div class=row><button onclick="checkApp(true)">Check for updates</button><button onclick="refreshApp()">Reload app</button><small id=updateStatus role=status></small></div>')
 showUpdateStatus();stateLine()
 $('restore').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!d.songs?.length||!d.songs.every(s=>typeof s.raw==='string'&&typeof s.key==='string'))throw Error();addLists(d,d.songs.map((_,i)=>db.songs.length+i),false);db.songs.push(...d.songs);Object.assign(db.prefs,d.prefs);if(d.practice)mergePractice(d.practice);save();settings()}catch{alert('Choose a Chordfolio backup')}}}
 function removeSong(i){if(confirm('Delete this chart and remove it from all set lists?')){for(const l of lists())l.tracks=l.tracks.filter(x=>x!==i).map(x=>x>i?x-1:x);db.songs.splice(i,1);if(!db.songs.length)db.songs.push({title:'Untitled',artist:'',key:'G',layout:0,raw:'[Verse 1]'});db.index=Math.max(0,db.songs.indexOf(song));song=db.songs[db.index];done()}}
@@ -1270,7 +1294,25 @@ function pitchHz(x,sr){
  }
  return 0
 }
+let releasePractice=null
+function leavePractice(){
+ if(!releasePractice)return
+ releasePractice()
+ releasePractice=null
+ $('practicePage').replaceChildren()
+ $('practicePage').hidden=true
+ document.body.classList.remove('practising')
+ $('chartTab').setAttribute('aria-pressed','true')
+ $('practiceTab').setAttribute('aria-pressed','false')
+ render();scheduleSync()
+}
 function practiceRoom(){
+ if(releasePractice||stageOn)return
+ stopCount()
+ document.body.classList.add('practising')
+ $('chartTab').setAttribute('aria-pressed','false')
+ $('practiceTab').setAttribute('aria-pressed','true')
+ $('practicePage').hidden=false
  const p=db.practice??={days:{},bpm:60}
  const monday=new Date()
  monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
@@ -1280,12 +1322,12 @@ function practiceRoom(){
  let selected=Math.max(0,db.songs.findIndex(s=>s.title===(p.title||song.title)))
  const names=['Voice','Picking','Song']
  const panel=()=> $('prBody')
- modal('Practice Room',`<div id="pr">
+ $('practicePage').innerHTML=`<h1>Practice Room</h1><div id="pr">
  <div class=row id=prTabs>${names.map((s,i)=>'<button>'+s+' · '+[3,3,4][i]+'m</button>').join('')}</div>
  <div style="padding:16px;background:var(--soft);border-radius:14px;margin:14px 0">
  <div class=row><strong id=prTime style="font: bold 32px monospace"></strong><button id=prStart class="primary push">Start</button><button id=prNext>Next</button></div>
  <progress id=prProgress style="width:100%;margin:12px 0"></progress>
- <div id=prBody></div></div><small id=prLog></small></div>`)
+ <div id=prBody></div></div><small id=prLog></small></div>`
  function stopAudio(){
   trial++;clearInterval(listen);clearInterval(click)
   stream?.getTracks().forEach(t=>t.stop());stream=null
@@ -1402,11 +1444,9 @@ function practiceRoom(){
  Array.from($('prTabs').children).forEach((b,i)=>b.onclick=()=>openPart(i))
  $('prStart').onclick=()=>running?pause():begin()
  $('prNext').onclick=advance
- popup.addEventListener('close',()=>{clearInterval(loop);stopAudio();ctx?.close();save()},{once:true})
- document.addEventListener('visibilitychange',function hide(){
-  if(!panel())document.removeEventListener('visibilitychange',hide)
-  else if(document.hidden)pause()
- })
+ function hide(){if(document.hidden){pause();save()}}
+ document.addEventListener('visibilitychange',hide)
+ releasePractice=()=>{document.removeEventListener('visibilitychange',hide);clearInterval(loop);stopAudio();ctx?.close();save()}
  openPart(0)
 }
 
@@ -1530,12 +1570,12 @@ async function api(payload){
 }
 async function syncNow(merge=false){
  if(!privateHost&&(!firebaseUser||db.sync?.uid!==firebaseUser.uid))return
- if(!cloud||!db.sync?.enabled||busy||stageOn||($('popup').open&&!$('connection')))return
+ if(!cloud||!db.sync?.enabled||busy||stageOn||releasePractice||($('popup').open&&!$('connection')))return
  busy=true;message='Syncing…';stateLine()
  try{
   const remote=await api(),meta=db.sync
   if(!privateHost&&firebaseUser?.uid!==meta.uid)return
-  if(stageOn||($('popup').open&&!$('connection'))){message='Sync deferred';return}
+  if(stageOn||releasePractice||($('popup').open&&!$('connection'))){message='Sync deferred';return}
   const current=JSON.stringify(libraryData())
   if(remote.data&&remote.version!==meta.version&&current!==JSON.stringify(remote.data)){
    if(meta.dirty&&!merge){conflict=true;message='Both copies changed. Choose Keep both in Settings.';return}
