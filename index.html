@@ -348,6 +348,30 @@ body.practising{overflow:auto;height:auto}
  #prNotes{grid-template-columns:repeat(4,1fr)}
  #prTabs button{font-size:12px}
 }
+
+/* A song's preferred orientation is a hint: rotation remains controlled by the device. */
+#orientationNotice{display:none}
+.stage #orientationNotice:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 10px;min-height:31px;background:#fff0d5;color:#815014;font-size:14px;font-weight:600;text-align:center}
+#stageHeading{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto}
+.stage footer .stageInfo #stageHeading #stageTitle{flex:0 1 auto;min-width:0}
+.stage footer #stageOrientation{display:grid;place-items:center;width:30px;height:30px;min-height:30px;padding:0;background:white;border:1px solid var(--line);color:var(--accent);flex:none;border-radius:8px}
+.stage footer #stageOrientation.needsRotation{background:#fff0d5;color:#815014;border-color:#e9bd7a}
+.stage footer #stageOrientation svg{display:block}
+@media(max-width:920px){.stage .stageInfo #stageHeading{grid-column:1/-1}.stage footer #stageOrientation{height:21px;min-height:21px;width:27px}}
+@media(max-width:715px){.stage footer #stageHeading{margin-right:auto}.stage footer #stageOrientation{height:30px;min-height:30px;width:32px}}
+.orientationChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.orientationChoices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:86px}
+.orientationChoices svg{width:32px;height:32px}
+.orientationChoices button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+#runningOrder .setPlay{display:flex;align-items:center;gap:7px;flex:1;min-width:0;text-align:left;padding:8px 6px;background:var(--page);border:1px solid var(--line);border-radius:8px;min-height:48px}
+#runningOrder .setPlay svg{flex:none;color:var(--accent);width:16px}
+#runningOrder .setPlay .details{min-width:0}
+#runningOrder .setPlay .details b{font-size:14px}
+#runningOrder .setPlay .details small{font-size:12px}
+#runningOrder .setPlay.recent{background:var(--soft);border-color:var(--accent)}
+#runningOrder .setOrderBtn{min-width:30px;width:30px;padding:4px;border-radius:7px}
+#popup .setHint{margin:0 0 8px;line-height:1.35;color:var(--muted)}
+@media(max-width:420px){#runningOrder .entry .setOrderBtn{min-width:28px;width:28px;padding:3px}#runningOrder .setPlay{padding:6px 4px;gap:3px}}
 </style>
 <header><svg width="33" height="36" viewBox="0 0 33 36" stroke="var(--light)" stroke-width="4" stroke-linecap="round"><path d="M3 15v6M10 8v20M17 4v28M24 11v14M31 16v4"/></svg><strong>Chordfolio</strong>
 <div class=libraryTools>
@@ -366,7 +390,7 @@ body.practising{overflow:auto;height:auto}
 <label class=layoutPick><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM12 4v16"/></svg><span id=layoutName></span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
 <select id=layout aria-label="Layout" onchange="song.layout=this.selectedIndex;render()"><option>Verse split</option><option>2 columns</option><option>1 column</option><option>3 columns</option></select></label>
 <div class="group fontControls" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=fit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
-</nav><main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><div class=stageInfo><b id=stageTitle></b><b id=stageKey></b><b hidden id=stageCapo></b></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><small id=syncBadge></small><small class=push id=statusText></small><div id=trackGroup class=segments role=group aria-label="Set list" hidden><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button hidden id=nextTrack aria-label="Next song" onclick="stepTrack(1)">Next<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="group fontControls segments" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div><div id=metronome class=segments role=group aria-label="Count-in"><button hidden id=countCard aria-label="Stop count-in" onclick="stopCount()"><small id=countBar></small><strong id=countBeat></strong></button><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M12 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></div><button id=exitBtn hidden onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>Exit stage</button></footer><dialog id=popup></dialog>
+</nav><div id=orientationNotice role=status hidden></div><main id=sheet></main><footer><button hidden id=updateApp onclick="refreshApp()">Update available · Reload</button><div class=stageInfo><div id=stageHeading><b id=stageTitle></b><button id=stageOrientation aria-haspopup="dialog" onclick="orientationMenu()" aria-label="Preferred screen orientation"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h6v10H6zM14 11h7v6h-7zM15 3a6 6 0 0 1 6 6m-3-2 3 2 2-3M9 21a6 6 0 0 1-6-6m3 2-3-2-2 3"/></svg></button></div><b id=stageKey></b><b hidden id=stageCapo></b></div><span>Tap a heading to hide or show　·　Tap a chord for voicings</span><small id=syncBadge></small><small class=push id=statusText></small><div id=trackGroup class=segments role=group aria-label="Set list" hidden><button hidden id=prevTrack aria-label="Previous song" onclick="stepTrack(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button hidden id=nextTrack aria-label="Next song" onclick="stepTrack(1)">Next<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="group fontControls segments" role=group aria-label="Chart font size"><button aria-label="Decrease font size" onclick="stepFont(-1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button class=sizeReadout id=stageFit aria-label="Font size and Fit options" onclick="sizeMenu()">Aa Fit</button><button aria-label="Increase font size" onclick="stepFont(1)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button></div><div id=metronome class=segments role=group aria-label="Count-in"><button hidden id=countCard aria-label="Stop count-in" onclick="stopCount()"><small id=countBar></small><strong id=countBeat></strong></button><button id=countIn onclick="startCount()">Count in</button><button id=beatOptions aria-label="Tempo and continuous count options" onclick="tempoMenu()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M12 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button></div><button id=exitBtn hidden onclick="stage()"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>Exit stage</button></footer><dialog id=popup></dialog>
 <script>
 const $=id=>document.getElementById(id), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sample={index:0,prefs:{},songs:[{title:'Amazing Grace',artist:'Traditional  ·  Demo arrangement',key:'G',layout:0,raw:`[Verse 1]
@@ -402,7 +426,20 @@ const notes='C C# D Eb E F F# G Ab A Bb B'.split(' '),pitch=n=>('C D EF G A B'.i
 function trans(c,k=song.shift||0){return k?c.replace(/(^|\/)([A-G][#b]?)/g,(_,a,n)=>a+notes[(pitch(n)+k+120)%12]):c}
 function save(){if(cloud){const next=JSON.stringify(libraryData());if(previous!==next){previous=next;db.sync ||= {enabled:false,version:""};db.sync.dirty=true;if(db.sync.enabled){message="Changes pending";stateLine();scheduleSync()}}}try{localStorage.setItem('chordfolio.library.v1',JSON.stringify(db))}catch{$('statusText').textContent='Storage full — export a backup';return false}return true}
 function shiftKey(d){song.shift=((song.shift||0)+d+12)%12;render()}
-function stage(){leavePractice();stopCount();if(stageOn)playing=null;stageOn=document.body.classList.toggle('stage');$('exitBtn').hidden=!stageOn;render();if(!stageOn)incoming()}
+function stage(){leavePractice();
+ stopCount()
+ const returnToSet=stageOn?playing:null
+ if(stageOn)playing=null
+ stageOn=document.body.classList.toggle('stage')
+ $('exitBtn').hidden=!stageOn
+ render()
+ if(!stageOn){
+  if(returnToSet&&lists()[returnToSet.setIndex]){
+   selectedSet=returnToSet.setIndex
+   sets(returnToSet.position)
+  }else incoming()
+ }
+}
 function soundingKey(fret){
  const shape=trans(song.key)
  return trans(shape,fret%12)
@@ -499,6 +536,25 @@ function thirds(items,hidden){
  return cuts
 }
 function orientationKey(){return innerWidth>=innerHeight?'landscape':'portrait'}
+const orientationIcons={"portrait":"<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM11 18.5h2\"/></svg>","landscape":"<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.5 6h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM18.5 11v2\"/></svg>","either":"<svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h6v10H6zM14 11h7v6h-7zM15 3a6 6 0 0 1 6 6m-3-2 3 2 2-3M9 21a6 6 0 0 1-6-6m3 2-3-2-2 3\"/></svg>"}
+function preferredOrientation(s){
+ return ['portrait','landscape'].includes(s.stageOrientation)?s.stageOrientation:'either'
+}
+function orientationName(value){return {portrait:'Portrait',landscape:'Landscape',either:'Either'}[value]}
+function updateOrientation(){
+ const pref=preferredOrientation(song),mismatch=stageOn&&pref!=='either'&&pref!==orientationKey()
+ const button=$('stageOrientation'),notice=$('orientationNotice')
+ button.innerHTML=orientationIcons[pref]
+ button.title='Preferred orientation: '+orientationName(pref)
+ button.setAttribute('aria-label',button.title+'. Change screen preference')
+ button.classList.toggle('needsRotation',mismatch)
+ notice.hidden=!mismatch
+ notice.textContent=mismatch?'Rotate to '+pref+' for this song':''
+}
+function orientationMenu(){
+ const pref=preferredOrientation(song)
+ modal('Preferred orientation','<p>Saved for this song. Stage reminds you to rotate your device when needed.</p><div class=orientationChoices>'+['either','portrait','landscape'].map(value=>'<button aria-pressed="'+(value===pref)+'" onclick="song.stageOrientation=\''+value+'\';done()">'+orientationIcons[value]+orientationName(value)+'</button>').join('')+'</div>')
+}
 function positions(){
  let key=orientationKey()
  return $('sheet').classList.contains('three')?(song.thirdWidths?.[key]||[100/3,200/3]):[song.stageWidths?.[key]||50]
@@ -552,7 +608,7 @@ function bindDivider(grip,i){
   e.preventDefault();setSplit(i,value);save()
  }
 }
-function resize(){let s=$('sheet');s.style.height=Math.max(150,innerHeight-s.getBoundingClientRect().top-(document.querySelector("footer").offsetHeight||42))+'px'
+function resize(){updateOrientation();let s=$('sheet');s.style.height=Math.max(150,innerHeight-s.getBoundingClientRect().top-(document.querySelector("footer").offsetHeight||42))+'px'
 if(stageOn&&s.classList.contains('split')){
  let p=positions()
  s.querySelectorAll('article').forEach((el,i)=>el.style.setProperty('--width',((p[i]||100)-(p[i-1]||0))+'%'))
@@ -1109,8 +1165,8 @@ function songsPanel(adding=false){
  }
  results()
 }
-function info(s){
- return '<div class=details><b>'+esc(s.title)+'</b><small>'+esc([s.artist,'Key '+trans(s.key,s.shift||0),s.capo?'Capo '+s.capo:''].filter(Boolean).join(' · '))+'</small></div>'
+function info(s,showOrientation=false){
+ return '<div class=details><b>'+esc(s.title)+'</b><small>'+esc([s.artist,'Key '+trans(s.key,s.shift||0),s.capo?'Capo '+s.capo:'',showOrientation&&preferredOrientation(s)!=='either'?orientationName(preferredOrientation(s)):''].filter(Boolean).join(' · '))+'</small></div>'
 }
 function results(){
  const add=$('matches').dataset.mode==='add',q=$('query').value.toLowerCase().trim(),key=$('filter').value
@@ -1130,14 +1186,15 @@ function songActions(i){
 }
 function lists(){return db.setLists||[]}
 function active(){return lists()[selectedSet]}
-function sets(){
+function sets(recent=-1){
  selectedSet=Math.min(selectedSet,Math.max(0,lists().length-1))
  const a=active()
  drawer('Set list','<button onclick="songsPanel()">← Songs</button><div class=row>'+(a?'<select id=setChoice aria-label="Choose set list" onchange="selectedSet=this.selectedIndex;sets()">'+lists().map((l,i)=>'<option '+(selectedSet===i?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'</select>':'')+'<button onclick="nameSet(false)">＋ New set</button></div>'+
- (a?'<div class=row><button onclick="nameSet(true)">Rename</button><button onclick="dropSet()">Delete set</button><small class=push>'+a.tracks.length+' songs</small></div><div class=scroll id=runningOrder>'+
- (a.tracks.map((id,i)=>'<div class=entry><b class="number dragHandle" title="Drag to reorder">'+(i+1)+'</b>'+info(db.songs[id])+
- '<button aria-label="Move up" '+(!i?'disabled':'')+' onclick="moveTrack('+i+',-1)">↑</button><button aria-label="Move down" '+(i===a.tracks.length-1?'disabled':'')+' onclick="moveTrack('+i+',1)">↓</button><button aria-label="Remove from set" onclick="moveTrack('+i+',0)">×</button></div>').join('')||'<p>Add songs in playing order. You can include a song more than once.</p>')+
- '</div><div class=bar><button onclick="songsPanel(true)">＋ Add songs</button><button class=primary '+(a.tracks.length?'':'disabled')+' onclick="startSet()">▶ Start set</button></div>':'<p>Create a set for a service or gig, then add songs in playing order.</p>'))
+ (a?'<div class=row><button onclick="nameSet(true)">Rename</button><button onclick="dropSet()">Delete set</button><small class=push>'+a.tracks.length+' songs</small></div><p class=setHint>Tap a song to enter Stage from that point. Exit Stage returns here.</p><div class=scroll id=runningOrder>'+
+ (a.tracks.map((id,i)=>'<div class=entry><b class="number dragHandle" title="Drag to reorder">'+(i+1)+'</b><button class="setPlay '+(recent===i?'recent':'')+'" data-set-position="'+i+'" aria-label="Stage from song '+(i+1)+', '+esc(db.songs[id].title)+'" onclick="startSet('+i+')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>'+info(db.songs[id],true)+'</button>'+
+ '<button class=setOrderBtn aria-label="Move up" '+(!i?'disabled':'')+' onclick="moveTrack('+i+',-1)">↑</button><button class=setOrderBtn aria-label="Move down" '+(i===a.tracks.length-1?'disabled':'')+' onclick="moveTrack('+i+',1)">↓</button><button class=setOrderBtn aria-label="Remove from set" onclick="moveTrack('+i+',0)">×</button></div>').join('')||'<p>Add songs in playing order. You can include a song more than once.</p>')+
+ '</div><div class=bar><button onclick="songsPanel(true)">＋ Add songs</button><button class=primary '+(a.tracks.length?'':'disabled')+' onclick="startSet(0)">▶ Start set</button></div>':'<p>Create a set for a service or gig, then add songs in playing order.</p>'))
+ if(recent>=0)$('runningOrder')?.querySelector('[data-set-position="'+recent+'"]')?.scrollIntoView({block:'nearest'})
 }
 function nameSet(rename){
  const name=prompt('Set list name',rename?active().name:'')
@@ -1185,10 +1242,11 @@ function moveTrack(i,d){
  const [id]=t.splice(i,1);if(d)t.splice(i+d,0,id)
  save();sets();$('runningOrder').scrollTop=y
 }
-function startSet(){
- if(!active()?.tracks.length)return
- playing={tracks:active().tracks.slice(),position:0}
- popup.close();song=db.songs[db.index=playing.tracks[0]];stage();$('sheet').scrollTop=0
+function startSet(position=0){
+ const tracks=active()?.tracks
+ if(stageOn||!tracks||!Number.isInteger(position)||!db.songs[tracks[position]])return
+ playing={tracks:tracks.slice(),position,setIndex:selectedSet}
+ popup.close();song=db.songs[db.index=playing.tracks[position]];stage();$('sheet').scrollTop=0
 }
 function stepTrack(d){
  if(!playing)return
@@ -1638,6 +1696,7 @@ function readChart(input){
   if(!Number.isInteger(n)||n<0||n>max)throw Error('Invalid '+field)
   out[field]=n
  }
+ if(['either','portrait','landscape'].includes(data.stageOrientation))out.stageOrientation=data.stageOrientation
  if(data.tempo)out.tempo={...tempoFor(data),sound:false}
  if(Array.isArray(data.stageCues))out.stageCues=data.stageCues.filter(n=>Number.isInteger(n)&&n>=-1&&n<700)
  if(Array.isArray(data.hiddenSections))out.hiddenSections=data.hiddenSections.filter(n=>Number.isInteger(n)&&n>=-1&&n<700)
@@ -1675,7 +1734,7 @@ function previewChart(input){
  let item
  try{item=readChart(input)}catch(e){alert(e.message);return}
  const sameTitle=s=>s.title.trim().toLowerCase()===item.title.toLowerCase()
- const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&JSON.stringify(tempoFor(s))===JSON.stringify(tempoFor(item))&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.stageCues||[])===JSON.stringify(item.stageCues||[])&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
+ const exact=db.songs.findIndex(s=>(sameTitle(s)||s.title.replace(/ \(\d+\)$/,'')===item.title)&&s.raw===item.raw&&s.key===item.key&&(s.shift||0)===item.shift&&(s.capo||0)===item.capo&&s.layout===item.layout&&preferredOrientation(s)===preferredOrientation(item)&&JSON.stringify(tempoFor(s))===JSON.stringify(tempoFor(item))&&JSON.stringify(s.voices||{})===JSON.stringify(item.voices||{})&&JSON.stringify(s.stageCues||[])===JSON.stringify(item.stageCues||[])&&JSON.stringify(s.hiddenSections||[])===JSON.stringify(item.hiddenSections||[])&&(s.artist||'')===item.artist)
  const exists=db.songs.some(sameTitle)
  const key=trans(item.key,item.shift)
  modal('Chart preview','<h2>'+esc(item.title)+'</h2><p>'+esc(item.artist)+'</p><b>Key '+esc(key)+' · '+(item.capo?'Capo '+item.capo+' ('+esc(trans(key,item.capo%12))+')':'Capo off')+' · '+layoutNames[item.layout]+'</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:36vh;overflow:auto;background:var(--soft);padding:14px;border-radius:10px;font:16px/1.6 Arial">'+esc(item.raw).replace(/\[([^\]\n]+)\]/g,'<b style="color:var(--accent)">[$1]</b>')+'</pre><p>'+(exact>=0?'This chart is already in Settings.':exists?'A song with this title exists. This will add a separate arrangement.':cloud&&db.sync?.enabled?'Saves here and syncs when online.':'Saves to this device. '+(cloud?'Enable sync under Settings to use it elsewhere.':''))+'</p><div class=row><button onclick="popup.close()">Cancel</button><button class="primary push" id=addChart>'+(exact>=0?'Open existing':exists?'Add as copy':'Add to Songs')+'</button></div>')
